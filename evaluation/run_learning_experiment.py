@@ -10,11 +10,13 @@ ngân sách lượt (max_steps) và cùng seed learner, chỉ khác cách chọn
 - n_questions, efficiency = gain / n_questions, gain_per_turn = gain / số lượt.
 - goal_reached và steps_to_goal (mọi concept đạt mastery_goal theo StudentModel).
 - invalid_turns (quan trọng với LLM policy).
+So sánh giữa policy: Wilcoxon signed-rank ghép cặp theo (learner, seed) trên gain.
 
 Ví dụ:
     python evaluation/run_learning_experiment.py
     python evaluation/run_learning_experiment.py --policies random,rule --repeats 30
-    python evaluation/run_learning_experiment.py --policies rule,llm --repeats 2 --log-dir results/sessions
+    python evaluation/run_learning_experiment.py --gain-scales 0.5,1,2              # phân tích độ nhạy
+    python evaluation/run_learning_experiment.py --policies random,rule,llm --llm-repeats 3 --log-dir results/sessions
 
 LLM: mỗi lượt là một lần gọi API (max_steps × số learner × repeats lần), nên thử repeats nhỏ trước.
 Kết quả là bằng chứng trên MÔ PHỎNG, không thay cho thí nghiệm với người học thật.
@@ -22,9 +24,11 @@ Kết quả là bằng chứng trên MÔ PHỎNG, không thay cho thí nghiệm 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import statistics
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +46,7 @@ from adaptive_learning.action_executor import ActionExecutor  # noqa: E402
 from adaptive_learning.engine import LearningEngine  # noqa: E402
 from adaptive_learning.policies import (  # noqa: E402
     BasePolicy,
+    PolicyUnavailableError,
     LLMPolicy,
     RandomPolicy,
     RuleBasedPolicy,
@@ -51,7 +56,7 @@ from adaptive_learning.policies.llm_clients import OpenAICompatibleClient, load_
 from adaptive_learning.question_bank import QuestionBank  # noqa: E402
 from adaptive_learning.schemas import LearnerState  # noqa: E402
 from adaptive_learning.student_model import StudentModel  # noqa: E402
-from metrics import efficiency, learning_gain, normalized_gain  # noqa: E402
+from metrics import efficiency, learning_gain, normalized_gain, wilcoxon_signed_rank  # noqa: E402
 from simulated_learner import LearnerProfile, SimulatedLearner, load_profiles  # noqa: E402
 
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "experiment_config.json"
@@ -185,15 +190,130 @@ def _fmt(stat: dict[str, Any], digits: int = 3) -> str:
     return f"{stat['mean']:.{digits}f}±{stat['sd']:.{digits}f}"
 
 
+GAIN_FIELDS = ("practice_gain", "explain_gain", "hint_gain", "review_gain")
+
+
+def scale_profile(profile: LearnerProfile, scale: float) -> LearnerProfile:
+    """Nhân mọi hệ số học của learner với `scale` (phân tích độ nhạy), chặn ở 1.0."""
+    if scale == 1.0:
+        return profile
+    return replace(profile, **{f: min(1.0, getattr(profile, f) * scale) for f in GAIN_FIELDS})
+
+
+def compare_sessions(records: list[dict[str, Any]], metric: str = "gain") -> list[dict[str, Any]]:
+    """Wilcoxon ghép cặp theo (learner, seed) giữa từng cặp policy."""
+    by_policy: dict[str, dict[tuple[str, int], float]] = {}
+    for r in records:
+        if r.get(metric) is not None:
+            by_policy.setdefault(r["policy"], {})[(r["learner"], r["seed"])] = r[metric]
+    out = []
+    for a, b in itertools.combinations(by_policy, 2):
+        keys = sorted(set(by_policy[a]) & set(by_policy[b]))
+        if not keys:
+            continue
+        test = wilcoxon_signed_rank([by_policy[a][k] for k in keys], [by_policy[b][k] for k in keys])
+        out.append({"policies": [a, b], "metric": metric, **test})
+    return out
+
+
+def run_experiment(
+    policies: list[str],
+    profiles: list[LearnerProfile],
+    question_bank: QuestionBank,
+    config: dict[str, Any],
+    repeats: int,
+    llm_repeats: int,
+    gain_scale: float = 1.0,
+    llm_client: Any = None,
+    log_dir: Path | None = None,
+    done: dict[tuple[str, str, int, float], dict[str, Any]] | None = None,
+    checkpoint: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Chạy mọi phiên. `done` là các phiên đã có (từ checkpoint) sẽ được dùng lại, không chạy lại.
+    Mỗi phiên xong được ghi nối vào `checkpoint` (JSONL) để có thể --resume khi bị dừng."""
+    base_seed = int(config.get("seed", 0))
+    done = done or {}
+    records: list[dict[str, Any]] = []
+    for name in policies:
+        n_seeds = min(repeats, llm_repeats) if name == "llm" else repeats
+        for profile in profiles:
+            scaled = scale_profile(profile, gain_scale)
+            for i in range(n_seeds):
+                seed = base_seed + i
+                key = (name, profile.id, seed, float(gain_scale))
+                if key in done:
+                    records.append(done[key])
+                    continue
+                policy = make_policy(name, seed, question_bank, config, llm_client)
+                log_path = None
+                if log_dir is not None:
+                    suffix = "" if gain_scale == 1.0 else f"_x{gain_scale:g}"
+                    log_path = log_dir / name / f"{profile.id}_seed{seed}{suffix}.jsonl"
+                record = run_session(policy, scaled, seed, question_bank, config, log_path)
+                record["gain_scale"] = gain_scale
+                record["policy_key"] = name
+                records.append(record)
+                if checkpoint is not None:
+                    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+                    with open(checkpoint, "a", encoding="utf-8") as f:
+                        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return records
+
+
+def checkpoint_path(out: Path) -> Path:
+    return out.with_name(out.stem + ".partial.jsonl")
+
+
+def load_checkpoint(path: Path) -> dict[tuple[str, str, int, float], dict[str, Any]]:
+    done: dict[tuple[str, str, int, float], dict[str, Any]] = {}
+    if not path.exists():
+        return done
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            r = json.loads(line)
+            done[(r["policy_key"], r["learner"], int(r["seed"]), float(r["gain_scale"]))] = r
+    return done
+
+
+def _print_summary(summary: dict[str, Any], comparisons: list[dict[str, Any]]) -> None:
+    header = f"{'policy':<11}{'gain':>14}{'norm.gain':>14}{'#questions':>13}{'gain/turn':>14}{'goal':>7}{'invalid':>9}"
+    print(header)
+    print("-" * len(header))
+    for name, s in summary.items():
+        print(f"{name:<11}{_fmt(s['gain']):>14}{_fmt(s['normalized_gain']):>14}{_fmt(s['n_questions'], 1):>13}"
+              f"{_fmt(s['gain_per_turn'], 4):>14}{s['goal_reached_rate']:>7.0%}{_fmt(s['invalid_turns'], 1):>9}")
+    if comparisons:
+        print("\nSo sánh ghép cặp theo (learner, seed) trên gain (Wilcoxon signed-rank):")
+        for c in comparisons:
+            a, b = c["policies"]
+            print(f"  {a} vs {b}: n={c['n_pairs']} chênh lệch TB={c['mean_diff']:+.4f} "
+                  f"({a} cao hơn {c['x_better']}, {b} cao hơn {c['y_better']}) p={c['p_value']:.2g} "
+                  f"r={c['effect_size']:+.2f}" if c["effect_size"] is not None else
+                  f"  {a} vs {b}: n={c['n_pairs']} không có khác biệt")
+    print("\nGain theo learner (mean):")
+    learners = list(next(iter(summary.values()))["by_learner"]) if summary else []
+    print(f"{'learner':<16}" + "".join(f"{n:>12}" for n in summary))
+    for learner in learners:
+        row = "".join(f"{summary[n]['by_learner'].get(learner, {}).get('mean') or 0:>12.3f}" for n in summary)
+        print(f"{learner:<16}{row}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase 6: thí nghiệm học với learner mô phỏng.")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--policies", help="Ghi đè config, ví dụ random,rule,llm")
     parser.add_argument("--repeats", type=int, help="Số seed cho mỗi cặp policy × learner")
+    parser.add_argument("--llm-repeats", type=int, help="Số seed riêng cho LLM (mặc định theo config, để giảm chi phí)")
     parser.add_argument("--max-steps", type=int, help="Ngân sách lượt mỗi phiên")
     parser.add_argument("--learners", help="Chỉ chạy các learner id này (cách nhau bởi dấu phẩy)")
+    parser.add_argument("--gain-scales", help="Phân tích độ nhạy: nhân hệ số học, ví dụ 0.5,1,2")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--log-dir", type=Path, help="Ghi log JSONL từng phiên vào thư mục này")
+    parser.add_argument("--resume", action="store_true",
+                        help="Dùng lại các phiên đã xong trong <out>.partial.jsonl (sau khi bị dừng vì quota/mạng)")
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
@@ -205,7 +325,9 @@ def main(argv: list[str] | None = None) -> int:
         if name not in POLICY_NAMES:
             raise SystemExit(f"Unknown policy {name!r}; choose from {', '.join(POLICY_NAMES)}")
     repeats = args.repeats if args.repeats is not None else int(config.get("repeats", 10))
-    base_seed = int(config.get("seed", 0))
+    llm_repeats = args.llm_repeats if args.llm_repeats is not None else int(config.get("llm_repeats", repeats))
+    scales = ([float(x) for x in args.gain_scales.split(",") if x.strip()] if args.gain_scales
+              else [float(x) for x in config.get("gain_scales", [1.0])])
 
     question_bank = QuestionBank()
     profiles = load_profiles(PROJECT_ROOT / config.get("learners_path", "data/simulated_learners.json"),
@@ -221,40 +343,52 @@ def main(argv: list[str] | None = None) -> int:
         load_env_file(PROJECT_ROOT / ".env")
         llm_client = OpenAICompatibleClient.from_env()
 
-    records: list[dict[str, Any]] = []
-    for name in policies:
-        for profile in profiles:
-            for i in range(repeats):
-                seed = base_seed + i
-                policy = make_policy(name, seed, question_bank, config, llm_client)
-                log_path = args.log_dir / name / f"{profile.id}_seed{seed}.jsonl" if args.log_dir else None
-                records.append(run_session(policy, profile, seed, question_bank, config, log_path))
+    ckpt = checkpoint_path(args.out)
+    done = load_checkpoint(ckpt) if args.resume else {}
+    if args.resume:
+        print(f"--resume: dùng lại {len(done)} phiên đã xong trong {ckpt.name}")
+    elif ckpt.exists():
+        ckpt.unlink()  # lượt chạy mới: bỏ tiến độ cũ
 
-    summary = summarize(records)
+    results: dict[str, Any] = {}
+    all_records: list[dict[str, Any]] = []
+    try:
+        for scale in scales:
+            records = run_experiment(policies, profiles, question_bank, config, repeats, llm_repeats,
+                                     scale, llm_client, args.log_dir, done=done, checkpoint=ckpt)
+            all_records += records
+            results[f"{scale:g}"] = {"summary": summarize(records), "comparisons": compare_sessions(records)}
+    except PolicyUnavailableError as exc:
+        saved = len(load_checkpoint(ckpt))
+        print(f"\nDừng vì không gọi được LLM: {exc}\n"
+              f"Đã lưu {saved} phiên hoàn chỉnh vào {ckpt.name}. Khi quota được làm mới hoặc mạng ổn định, "
+              f"chạy lại ĐÚNG lệnh vừa rồi và thêm --resume.", file=sys.stderr)
+        return 2
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    base = results.get("1") or next(iter(results.values()))
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump({"config": {**config, "policies": policies, "repeats": repeats},
-                   "summary": summary, "sessions": records}, f, ensure_ascii=False, indent=2)
+        json.dump({"config": {**config, "policies": policies, "repeats": repeats, "llm_repeats": llm_repeats,
+                              "gain_scales": scales},
+                   "summary": base["summary"], "comparisons": base["comparisons"],
+                   "by_gain_scale": results, "sessions": all_records}, f, ensure_ascii=False, indent=2)
 
+    try:
+        ckpt.unlink()  # đã ghi kết quả đầy đủ, không cần tiến độ tạm nữa
+    except OSError:
+        pass
     try:
         shown = args.out.resolve().relative_to(PROJECT_ROOT)
     except ValueError:
         shown = args.out
-    print(f"{len(records)} phiên ({len(policies)} policy × {len(profiles)} learner × {repeats} seed), "
-          f"max_steps={config.get('max_steps', 60)} | kết quả: {shown}")
-    print("Lưu ý: kết quả trên learner MÔ PHỎNG, phụ thuộc giả định trong evaluation/simulated_learner.py.\n")
-    header = f"{'policy':<11}{'gain':>14}{'norm.gain':>14}{'#questions':>13}{'gain/turn':>14}{'goal':>7}{'invalid':>9}"
-    print(header)
-    print("-" * len(header))
-    for name, s in summary.items():
-        print(f"{name:<11}{_fmt(s['gain']):>14}{_fmt(s['normalized_gain']):>14}{_fmt(s['n_questions'], 1):>13}"
-              f"{_fmt(s['gain_per_turn'], 4):>14}{s['goal_reached_rate']:>7.0%}{_fmt(s['invalid_turns'], 1):>9}")
-    print("\nGain theo learner (mean):")
-    learners = list(next(iter(summary.values()))["by_learner"]) if summary else []
-    print(f"{'learner':<16}" + "".join(f"{n:>12}" for n in summary))
-    for learner in learners:
-        row = "".join(f"{summary[n]['by_learner'][learner]['mean']:>12.3f}" for n in summary)
-        print(f"{learner:<16}{row}")
+    print(f"{len(all_records)} phiên | policy: {', '.join(policies)} | {len(profiles)} learner | "
+          f"seed: {repeats} (LLM: {min(repeats, llm_repeats)}) | max_steps={config.get('max_steps', 60)} | "
+          f"kết quả: {shown}")
+    print("Lưu ý: kết quả trên learner MÔ PHỎNG, phụ thuộc giả định trong evaluation/simulated_learner.py.")
+    for scale, res in results.items():
+        title = "Mặc định" if scale == "1" else f"Độ nhạy: hệ số học × {scale}"
+        print(f"\n=== {title} ===")
+        _print_summary(res["summary"], res["comparisons"])
     return 0
 
 

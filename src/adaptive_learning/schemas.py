@@ -1,4 +1,4 @@
-"""HỢP ĐỒNG CHUNG — xem TEAM_TASKS.md trước khi thay đổi schema.
+"""HỢP ĐỒNG CHUNG — xem docs/TEAM_TASKS.md trước khi thay đổi schema.
 
 Cả ba policy và engine phải dùng chung các kiểu dưới đây. Giữ schema nhỏ,
 serializable, không đưa logic chọn policy/chấm điểm vào file này.

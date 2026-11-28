@@ -167,7 +167,7 @@ code của cả 70 câu để đối chiếu output với đáp án.
 
 Lần rà soát này phát hiện và sửa: 1 câu sai đáp án, 4 câu code bị lỗi thụt lề, 1 câu có hai phương
 án trùng, 7 câu có prerequisite mâu thuẫn với graph, 4 câu gắn nhầm concept (đã viết lại) và 5 câu
-có ánh xạ lỗi không khớp phương án. Chi tiết ở `TEAM_MEMBER_1.md`.
+có ánh xạ lỗi không khớp phương án. Chi tiết ở `docs/TEAM_MEMBER_1.md`.
 
 ---
 
@@ -386,7 +386,7 @@ kết quả phụ thuộc giả định của simulator, và chưa có kiểm đ
 - Code Python thuần (không cần thư viện ngoài), 120 test tự động, gồm cả test tích hợp toàn bộ
   vòng lặp.
 - Mọi thí nghiệm tái lập được (seed cố định) và ghi log từng lượt.
-- Hướng dẫn chạy ở `README.md`; phân công và quyết định của nhóm ở `TEAM_TASKS.md`.
+- Hướng dẫn chạy ở `README.md`; phân công và quyết định của nhóm ở `docs/TEAM_TASKS.md`.
 
 ---
 

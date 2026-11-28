@@ -133,6 +133,57 @@ class TestLearningExperimentRunner(unittest.TestCase):
         self.assertEqual(summary["random"]["gain"]["n"], 3)
         self.assertIn("novice", summary["rule_based"]["by_learner"])
 
+    def test_compare_sessions_and_llm_seeds(self):
+        profiles = [self.profile]
+        config = {**self.config, "max_steps": 10}
+        records = self.runner.run_experiment(["random", "rule", "llm"], profiles, self.qb, config,
+                                             repeats=4, llm_repeats=2, llm_client=FirstActionModel())
+        self.assertEqual(sum(r["policy"] == "llm" for r in records), 2)
+        comps = {tuple(c["policies"]): c for c in self.runner.compare_sessions(records)}
+        self.assertEqual(comps[("random", "rule_based")]["n_pairs"], 4)
+        self.assertEqual(comps[("rule_based", "llm")]["n_pairs"], 2)  # chỉ các seed chung
+
+    def test_scale_profile(self):
+        scaled = self.runner.scale_profile(LearnerProfile(id="x", practice_gain=0.6, explain_gain=0.2), 2.0)
+        self.assertEqual((scaled.practice_gain, scaled.explain_gain), (1.0, 0.4))
+        self.assertIs(self.runner.scale_profile(self.profile, 1.0), self.profile)
+
+    def test_main_with_gain_scales(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "exp.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.runner.main(["--policies", "random,rule", "--repeats", "2", "--max-steps", "6",
+                                  "--learners", "novice", "--gain-scales", "0.5,1", "--out", str(out)])
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(set(data["by_gain_scale"]), {"0.5", "1"})
+            self.assertEqual(len(data["sessions"]), 8)
+            self.assertTrue(data["comparisons"])
+
+    def test_resume_after_api_failure(self):
+        class FailingAfter:
+            def __init__(self, n):
+                self.n = n
+
+            def __call__(self, messages):
+                if self.n <= 0:
+                    raise TimeoutError("quota")
+                self.n -= 1
+                return '{"action_index": 0, "rationale": "t"}'
+
+        config = {**self.config, "max_steps": 5}
+        with tempfile.TemporaryDirectory() as tmp:
+            ckpt = Path(tmp) / "exp.partial.jsonl"
+            with self.assertRaises(self.runner.PolicyUnavailableError):
+                self.runner.run_experiment(["rule", "llm"], [self.profile], self.qb, config, repeats=2,
+                                           llm_repeats=2, llm_client=FailingAfter(7), checkpoint=ckpt)
+            done = self.runner.load_checkpoint(ckpt)
+            self.assertEqual(sorted(k[0] for k in done), ["llm", "rule", "rule"])  # phiên LLM thứ 2 dở dang
+            records = self.runner.run_experiment(["rule", "llm"], [self.profile], self.qb, config, repeats=2,
+                                                 llm_repeats=2, llm_client=FailingAfter(100), done=done,
+                                                 checkpoint=ckpt)
+            self.assertEqual(len(records), 4)
+            self.assertEqual(sum(r["invalid_turns"] for r in records), 0)
+
     def test_main_writes_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "exp.json"

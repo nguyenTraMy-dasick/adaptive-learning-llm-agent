@@ -1,324 +1,186 @@
 # Adaptive Learning với LLM Agent
 
-Đồ án nghiên cứu xem một **LLM Agent** có đưa ra quyết định sư phạm tốt hơn các chiến lược
-adaptive learning truyền thống hay không, khi tất cả cùng nhận **một learner state tường minh
-như nhau**.
+Đồ án nghiên cứu xem một **LLM Agent** có chọn được hoạt động dạy học tiếp theo tốt hơn các chiến
+lược truyền thống hay không, khi tất cả cùng nhận **một trạng thái kiến thức của người học như nhau**.
 
-> **Câu hỏi nghiên cứu chính:** Với cùng learner state và cùng tập action sư phạm, policy dựa
-> trên LLM có chọn action tiếp theo tốt hơn chiến lược ngẫu nhiên và chiến lược luật (rule-based)
-> hay không?
->
-> **Câu hỏi phụ:** Policy đó có giúp learner đạt learning gain cao hơn hoặc thành thạo nhanh hơn
-> không?
+> **Câu hỏi nghiên cứu:** Với cùng learner state và cùng tập action sư phạm, policy dựa trên LLM có
+> chọn action tiếp theo tốt hơn chiến lược ngẫu nhiên và chiến lược luật (rule-based) hay không?
 
-Domain là **lập trình Python nhập môn** (14 concept). Để có một thí nghiệm có kiểm soát, mọi
-thành phần đều được giữ cố định (question bank, student model, domain, action space), chỉ thay
-đổi **policy ra quyết định**:
+Domain là **lập trình Python nhập môn**: 14 concept nối với nhau bằng đồ thị tiên quyết, và 70 câu
+trắc nghiệm (5 câu mỗi concept). Để so sánh công bằng, mọi thành phần đều giữ cố định (question
+bank, student model, tập action) và chỉ thay **policy ra quyết định**:
 
-| Policy | Mô tả |
+| Policy | Cách chọn action |
 | :--- | :--- |
-| Random | Chọn ngẫu nhiên một action hợp lệ (có seed để tái lập) |
-| Rule-based | Luật dựa trên ngưỡng mastery và quan hệ tiên quyết (luật R0–R6) |
-| LLM Agent | LLM nhận learner state có cấu trúc và chọn một action trong danh sách |
+| **Random** | Chọn ngẫu nhiên một action hợp lệ |
+| **Rule-based** | Luật theo ngưỡng mastery và quan hệ tiên quyết |
+| **LLM Agent** | LLM đọc trạng thái người học và chọn một action trong danh sách |
 
-Trong kiến trúc này LLM chỉ là **bộ ra quyết định**: nó không tạo câu hỏi, không chấm đáp án và
-không cập nhật mastery. Những việc đó do code Python làm, dựa trên dữ liệu cố định.
+Mỗi lượt học, hệ thống tạo danh sách action hợp lệ (hỏi một câu ở độ khó nào đó, gợi ý, giải
+thích, ôn concept tiên quyết, hoặc chuyển concept mới), policy chọn **một** action, rồi Python thực
+thi: lấy câu hỏi từ question bank, chấm bằng đáp án có sẵn và cập nhật mastery. LLM chỉ **ra quyết
+định**, không tạo câu hỏi, không chấm điểm và không cập nhật mastery.
 
----
+Hệ thống được đánh giá theo hai cách:
 
-## Mục lục
-
-1. [Kiến trúc](#1-kiến-trúc)
-2. [Dữ liệu](#2-dữ-liệu)
-3. [Cấu trúc thư mục](#3-cấu-trúc-thư-mục)
-4. [Cài đặt](#4-cài-đặt)
-5. [Hướng dẫn chạy](#5-hướng-dẫn-chạy)
-6. [Cấu hình](#6-cấu-hình)
-7. [Kết quả hiện tại và hạn chế](#7-kết-quả-hiện-tại-và-hạn-chế)
-8. [Phân công và tài liệu nhóm](#8-phân-công-và-tài-liệu-nhóm)
+1. **Chất lượng quyết định:** cả 3 policy cùng ra quyết định trên 40 tình huống mô phỏng, sau đó so
+   với lựa chọn của người gán nhãn.
+2. **Hiệu quả học:** cho mỗi policy dạy các learner mô phỏng rồi so sánh mức tiến bộ (learning gain).
 
 ---
 
-## 1. Kiến trúc
+## Cài đặt
 
-Mỗi lượt học diễn ra như sau:
-
-```text
-LearnerState + DecisionContext
-   │
-   ├─► build_available_actions()      Sinh danh sách action hợp lệ (giống nhau cho mọi policy)
-   │
-   ├─► policy.select_action()         Random / Rule-based / LLM chọn MỘT action
-   │
-   ├─► BasePolicy.validate()          Action không có trong danh sách → bị từ chối, state giữ nguyên
-   │
-   ├─► ActionExecutor.execute()       ASK: chọn câu từ question bank, lấy câu trả lời, chấm bằng
-   │                                  answer key; StudentModel cập nhật mastery
-   │
-   └─► Engine cập nhật bối cảnh phiên và ghi log (JSONL)
-```
-
-**Learner state** gồm mastery của từng concept (0–1), các lỗi gần đây, các action gần đây và
-danh sách câu đã làm. **Decision context** do engine theo dõi: concept đang học, các concept
-đã mở, action trước đó, kết quả câu hỏi gần nhất.
-
-**Action space** (cố định về loại, tham số phụ thuộc trạng thái phiên):
-
-| Action | Ý nghĩa |
-| :--- | :--- |
-| `ASK(concept, difficulty)` | Hỏi một câu trắc nghiệm của concept đang học ở độ khó Easy/Medium/Hard |
-| `HINT(concept)` | Gợi ý về câu vừa làm |
-| `EXPLAIN(concept)` | Giải thích concept đang học |
-| `REVIEW_PREREQUISITE(concept)` | Quay lại ôn một concept tiên quyết |
-| `ADVANCE(concept)` | Chuyển sang concept mới |
-
-**Student model:** trung bình trượt mũ (EMA) cố định,
-`mastery_mới = mastery_cũ + 0.4 × (kết_quả − mastery_cũ)`, với kết quả = 1 nếu đúng, 0 nếu sai.
-Learner đạt mức thành thạo khi mastery ≥ 0.85 (4 câu đúng liên tiếp từ 0).
-
----
-
-## 2. Dữ liệu
-
-| File | Nội dung |
-| :--- | :--- |
-| `data/question_bank.csv` | 70 câu trắc nghiệm (14 concept × 5 câu: 2 Easy, 2 Medium, 1 Hard), mỗi câu có đáp án, loại lỗi thường gặp, ánh xạ phương án sai → lỗi, giải thích |
-| `data/concept_graph.json` | Đồ thị tiên quyết 14 concept, 21 cạnh (DAG) |
-| `data/simulated_learners.json` | 6 hồ sơ learner mô phỏng cho thí nghiệm Phase 6 |
-| `evaluation/decision_scenarios.json` | 12 learner state mô phỏng để đánh giá quyết định (Phase 5) |
-
-Đồ thị tiên quyết:
-
-```mermaid
-flowchart TD
-    VAR["Variables & assignment"] --> DT["Data types"]
-    VAR --> EXPR["Expressions & operators"]
-    DT --> EXPR
-    DT --> STR["Strings"]
-    EXPR --> STR
-    EXPR --> BOOL["Boolean expressions"]
-    BOOL --> COND["Conditionals"]
-    BOOL --> WHILE["While loops"]
-    VAR --> WHILE
-    VAR --> FOR["For loops & range"]
-    STR --> FOR
-    FOR --> LIST["Lists"]
-    VAR --> LIST
-    LIST --> DICT["Dictionaries"]
-    LIST --> TUP["Tuples & unpacking"]
-    VAR --> FUNC["Functions"]
-    EXPR --> FUNC
-    FUNC --> SCOPE["Scope"]
-    FUNC --> REC["Recursion"]
-    SCOPE --> REC
-    COND --> REC
-```
-
-Nguồn khảo sát concept (Python Tutorial, CS50P, Py4E) và lý do chọn domain: xem
-`project/project_1.md`.
-
----
-
-## 3. Cấu trúc thư mục
-
-```text
-adaptive-learning-llm-agent/
-├── src/adaptive_learning/
-│   ├── schemas.py              Hợp đồng dữ liệu: LearnerState, Action, PolicyDecision, Question, TurnResult
-│   ├── question_bank.py        QuestionBank và ConceptGraph
-│   ├── student_model.py        StudentModel (EMA) và chấm đáp án
-│   ├── action_executor.py      Thực thi action đã được kiểm tra
-│   ├── action_space.py         Sinh danh sách action hợp lệ
-│   ├── engine.py               LearningEngine: một lượt / một phiên học, ghi log
-│   └── policies/
-│       ├── base.py             BasePolicy, DecisionContext
-│       ├── random_policy.py
-│       ├── rule_based_policy.py
-│       ├── llm_policy.py
-│       └── llm_clients.py      Client gọi LLM (API kiểu OpenAI Chat Completions)
-├── evaluation/
-│   ├── run_decision_evaluation.py   Phase 5: đánh giá chất lượng quyết định
-│   ├── run_learning_experiment.py   Phase 6: thí nghiệm học với learner mô phỏng
-│   ├── simulated_learner.py         Mô hình learner mô phỏng
-│   ├── metrics.py                   Agreement, cờ lỗi sư phạm, learning gain
-│   ├── decision_rubric.md           Hướng dẫn gán nhãn expert
-│   └── decision_scenarios.json
-├── scripts/
-│   ├── run_demo.py                  Demo một phiên học
-│   └── validate_question_bank.py    Kiểm tra question bank và concept graph
-├── data/                            Question bank, concept graph, hồ sơ learner
-├── configs/experiment_config.json   Cấu hình thí nghiệm
-├── tests/                           Unit test và test tích hợp
-├── results/                         Kết quả sinh ra khi chạy đánh giá
-└── project/                         Đề cương và khảo sát (project_0.md, project_1.md)
-```
-
----
-
-## 4. Cài đặt
-
-Yêu cầu **Python 3.10 trở lên**. Code chỉ dùng thư viện chuẩn của Python, không cần cài thêm
-package nào (kể cả để gọi LLM).
+Cần **Python 3.10 trở lên**. Dự án chỉ dùng thư viện chuẩn, không phải cài thêm package nào.
 
 ```bash
 git clone https://github.com/nguyenTraMy-dasick/adaptive-learning-llm-agent.git
 cd adaptive-learning-llm-agent
 ```
 
-Các lệnh bên dưới chạy từ thư mục gốc của repo. Trên Windows dùng `python`; trên macOS/Linux
-có thể cần `python3`.
+Mọi lệnh bên dưới chạy từ thư mục gốc của repo. Trên Windows dùng `python`; trên macOS/Linux có
+thể cần `python3`.
 
 ---
 
-## 5. Hướng dẫn chạy
+## Hướng dẫn chạy
 
-### 5.1. Kiểm tra mọi thứ hoạt động
+### 1. Kiểm tra mọi thứ hoạt động
 
 ```bash
 python -m unittest discover -s tests
 python scripts/validate_question_bank.py --strict
 ```
 
-Kết quả mong đợi: tất cả test `OK` và validator in `HỢP ĐỒNG DỮ LIỆU ĐẠT CHUẨN (PASSED)`.
-Validator kiểm tra cấu trúc CSV, concept và prerequisite khớp với graph, đáp án hợp lệ, 4 phương
-án không trùng nhau và đoạn code trong mỗi câu hỏi compile được. Sau khi sửa question bank,
-luôn chạy lại lệnh này.
+Kết quả mong đợi: tất cả test `OK` và validator in `PASSED`. Sau khi sửa question bank, luôn chạy lại
+lệnh thứ hai.
 
-### 5.2. Demo một phiên học
+### 2. Xem thử một phiên học
 
 ```bash
-python scripts/run_demo.py                                       # rule-based, learner mô phỏng "novice"
+python scripts/run_demo.py                                   # rule-based dạy learner mô phỏng "novice"
 python scripts/run_demo.py --policy random --learner weak_functions --steps 25
-python scripts/run_demo.py --policy rule --interactive           # tự trả lời câu hỏi trong terminal
-python scripts/run_demo.py --policy rule --log results/demo.jsonl
+python scripts/run_demo.py --policy rule --interactive       # tự trả lời câu hỏi trong terminal
 ```
 
-Mỗi dòng in ra một lượt: action đã chọn, câu hỏi, đúng/sai, mastery mới và luật đã dùng.
-Learner mô phỏng có sẵn: `novice`, `knows_basics`, `weak_functions`, `fast_learner`,
-`slow_learner`, `near_mastery`.
+Mỗi dòng là một lượt: action được chọn, câu hỏi, đúng/sai, mastery mới và lý do chọn. Các learner
+mô phỏng có sẵn: `novice`, `knows_basics`, `weak_functions`, `fast_learner`, `slow_learner`,
+`near_mastery`.
 
-### 5.3. Phase 5 — đánh giá chất lượng quyết định
+### 3. Cấu hình LLM
 
-Chạy các policy trên cùng bộ learner state mô phỏng và so với nhãn của expert:
+1. Tạo file `.env` từ file mẫu:
 
-```bash
-python evaluation/run_decision_evaluation.py
-python evaluation/run_decision_evaluation.py --policies random,rule --random-repeats 50
-python evaluation/run_decision_evaluation.py --policies random,rule,llm      # cần cấu hình LLM (mục 6.2)
-```
+   ```bash
+   copy .env.example .env          # Windows (cmd);  PowerShell: Copy-Item .env.example .env
+   cp .env.example .env            # macOS/Linux
+   ```
 
-Kết quả ghi vào `results/decision_eval.json`: từng quyết định, tỉ lệ hợp lệ, phân bố loại
-action và các cờ lỗi sư phạm (chuyển concept quá sớm, câu quá khó/dễ, lặp lại hỗ trợ).
+2. Điền thông tin vào `.env`. Ví dụ với Gemini (lấy API key miễn phí ở Google AI Studio):
 
-Độ đồng thuận với expert chỉ được tính khi `expert_labels` trong
-`evaluation/decision_scenarios.json` đã được điền. Cách gán nhãn (ít nhất 2 người, độc lập)
-xem `evaluation/decision_rubric.md`.
+   ```env
+   LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+   LLM_API_KEY=<API key của bạn>
+   LLM_MODEL=gemini-3.8-flash
+   LLM_REQUESTS_PER_MINUTE=10
+   ```
 
-### 5.4. Phase 6 — thí nghiệm học với learner mô phỏng
+   - **`LLM_MODEL`:** chép đúng tên model trong Google AI Studio, vì tên model thay đổi thường xuyên.
+   - **`LLM_REQUESTS_PER_MINUTE`:** đặt bằng hoặc thấp hơn giới hạn của tài khoản (xem trang
+     *Rate limit* trong AI Studio). Client tự giãn cách các request; nếu vẫn bị giới hạn, client tự
+     chờ rồi thử lại.
+   - Có thể dùng nhà cung cấp khác hỗ trợ API kiểu OpenAI Chat Completions (OpenAI, server local như
+     Ollama...) bằng cách đổi `LLM_BASE_URL` và `LLM_MODEL`.
+   - File `.env` nằm trong `.gitignore`. **Không dán API key vào code hay vào chat.**
 
-```bash
-python evaluation/run_learning_experiment.py
-python evaluation/run_learning_experiment.py --policies random,rule --repeats 30
-python evaluation/run_learning_experiment.py --learners novice,weak_functions --max-steps 40
-python evaluation/run_learning_experiment.py --policies rule,llm --repeats 2 --log-dir results/sessions
-```
-
-Mỗi phiên ghép một policy với một hồ sơ learner và một seed. Learner mô phỏng có "kiến thức
-thật" mà policy không nhìn thấy; policy chỉ thấy mastery do student model ước lượng. Script in
-bảng so sánh và ghi chi tiết vào `results/learning_experiment.json`:
-
-| Chỉ số | Ý nghĩa |
-| :--- | :--- |
-| `gain` | Điểm post-test − pre-test (điểm kỳ vọng trên toàn bộ 70 câu) |
-| `normalized_gain` | (post − pre) / (1 − pre) |
-| `n_questions`, `efficiency` | Số câu đã hỏi; gain / số câu |
-| `gain_per_turn` | gain / số lượt |
-| `goal_reached`, `steps_to_goal` | Mọi concept đạt mastery 0.85 chưa, và sau bao nhiêu lượt |
-| `invalid_turns` | Số lượt policy đưa ra action không hợp lệ |
-
-`--log-dir` ghi log JSONL từng phiên (mỗi lượt một dòng: state, danh sách action, quyết định,
-kết quả, prompt và output thô của LLM).
-
-### 5.5. Chạy với LLM
-
-1. Copy `.env.example` thành `.env` và điền thông tin (mục 6.2).
-2. Thử trên một phiên ngắn trước:
+3. Chạy thử một phiên ngắn để kiểm tra kết nối và định dạng trả lời của model:
 
    ```bash
    python scripts/run_demo.py --policy llm --steps 10
    ```
 
-3. Chạy Phase 5, rồi Phase 6 với `--repeats` nhỏ. Ở Phase 6, **mỗi lượt là một lần gọi API**
-   (số lượt × số learner × số seed), nên chi phí tăng nhanh.
+Nếu không gọi được API (sai key, hết quota, mất mạng), chương trình dừng lại và báo lỗi. Những lần
+lỗi như vậy **không** bị tính là LLM chọn sai.
 
-Khi LLM trả về sai định dạng, policy hỏi lại tối đa `max_retries` lần. Nếu vẫn sai, lượt đó
-được ghi là invalid (hoặc dùng rule-based làm dự phòng nếu bật `fallback_to_rule`).
+### 4. Đánh giá chất lượng quyết định
 
----
+Bộ 40 tình huống nằm ở `evaluation/decision_scenarios.json`. Hướng dẫn gán nhãn chi tiết ở
+`evaluation/decision_rubric.md`. **Phải gán nhãn xong rồi mới chạy LLM.**
 
-## 6. Cấu hình
+**Bước 1 — gán nhãn** (ít nhất 2 người, gán độc lập, không xem quyết định của policy nào). Tên sau
+`--annotator` là mã người gán, dùng làm tên file (ví dụ `A1`, `A2`):
 
-### 6.1. `configs/experiment_config.json`
-
-| Khóa | Mặc định | Ý nghĩa |
-| :--- | :--- | :--- |
-| `seed`, `repeats` | 0, 10 | Seed bắt đầu và số seed cho mỗi cặp policy × learner |
-| `policies` | `["random", "rule"]` | Policy chạy mặc định (`random`, `rule`, `llm`) |
-| `max_steps` | 60 | Ngân sách lượt mỗi phiên |
-| `mastery_goal` | 0.85 | Ngưỡng thành thạo |
-| `student_model.learning_rate` | 0.4 | Hệ số EMA của student model |
-| `rule_config` | 0.40 / 0.75 / 0.85 / 0.60 | Ngưỡng low / high / advance / tiên quyết yếu của rule-based |
-| `llm.max_retries` | 2 | Số lần hỏi lại khi LLM trả lời sai định dạng |
-| `llm.fallback_to_rule` | false | Dùng rule-based khi LLM vẫn lỗi |
-
-Tham số dòng lệnh (`--policies`, `--repeats`, `--max-steps`) ghi đè giá trị trong file.
-
-### 6.2. `.env` (cấu hình LLM)
-
-```env
-LLM_BASE_URL=https://api.openai.com/v1
-LLM_API_KEY=...
-LLM_MODEL=...
-LLM_TEMPERATURE=0
+```bash
+python evaluation/annotation.py export --annotator A1
+python evaluation/annotation.py export --annotator A2
 ```
 
-Client gọi endpoint `POST {LLM_BASE_URL}/chat/completions` theo định dạng OpenAI Chat
-Completions, nên có thể dùng với nhà cung cấp hoặc server local hỗ trợ định dạng này bằng cách
-đổi `LLM_BASE_URL` và `LLM_MODEL`. File `.env` đã nằm trong `.gitignore`, **không commit API key**.
+Mỗi người điền file `evaluation/annotations/<mã>.csv` của mình: cột `preferred` ghi số thứ tự action
+nên chọn, cột `acceptable` ghi các action chấp nhận được. File `<mã>.md` cùng thư mục là bản dễ đọc.
+Điền xong thì nhập nhãn và xem độ đồng thuận giữa hai người:
+
+```bash
+python evaluation/annotation.py import --annotator A1 evaluation/annotations/A1.csv
+python evaluation/annotation.py import --annotator A2 evaluation/annotations/A2.csv
+python evaluation/annotation.py agreement
+```
+
+**Bước 2 — chạy đánh giá:**
+
+```bash
+python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 3 --out results/decision_eval_final.json
+```
+
+LLM chạy 3 lần mỗi tình huống (khoảng 120 request). Kết quả gồm: tỉ lệ quyết định trùng với nhãn
+(chỉ số chính là `acceptable_agreement`), độ ổn định của LLM giữa các lần chạy, phân bố loại action,
+các lỗi sư phạm dễ nhận ra (chuyển concept quá sớm, câu quá khó...) và kiểm định Wilcoxon giữa các
+policy.
+
+### 5. Thí nghiệm học với learner mô phỏng
+
+```bash
+python evaluation/run_learning_experiment.py                         # random và rule-based
+python evaluation/run_learning_experiment.py --gain-scales 0.5,1,2   # kiểm tra độ nhạy
+python evaluation/run_learning_experiment.py --policies random,rule,llm --llm-repeats 3 --out results/learning_experiment_final.json
+```
+
+- Mỗi phiên là một policy dạy một learner mô phỏng trong 60 lượt. Learner có "kiến thức thật" mà
+  policy không nhìn thấy; điểm trước và sau phiên được tính trên kiến thức đó.
+- Các policy được so sánh bằng kiểm định Wilcoxon ghép cặp.
+- Lệnh có LLM cần khoảng 1.080 request (60 lượt × 6 learner × 3 seed), nên có thể vượt giới hạn
+  request mỗi ngày. Khi bị dừng, chương trình giữ lại các phiên đã xong; hôm sau chạy lại **đúng
+  lệnh đó** và thêm `--resume` để làm tiếp.
+
+### 6. Kết quả
+
+Kết quả được ghi vào thư mục `results/` dưới dạng JSON. Mỗi lần chạy sẽ ghi đè file cũ, nên với
+các lượt chạy chính thức hãy đặt tên riêng bằng `--out` như các ví dụ trên. Thêm
+`--log-dir results/sessions` để lưu log từng lượt của mỗi phiên (gồm cả prompt và câu trả lời thô
+của LLM).
+
+Các tham số thí nghiệm (số seed, số lượt, ngưỡng của rule-based, learning rate của student model...)
+nằm trong `configs/experiment_config.json`.
 
 ---
 
-## 7. Kết quả hiện tại và hạn chế
+## Cấu trúc thư mục
 
-Thí nghiệm Phase 6 mặc định (6 learner × 10 seed, 60 lượt mỗi phiên):
+```text
+src/adaptive_learning/   Mã nguồn chính: dữ liệu, student model, executor, engine, ba policy
+evaluation/              Đánh giá quyết định, thí nghiệm học, learner mô phỏng, công cụ gán nhãn
+scripts/                 Demo một phiên học, kiểm tra question bank
+data/                    Question bank (CSV), đồ thị tiên quyết, hồ sơ learner mô phỏng
+configs/                 Cấu hình thí nghiệm
+tests/                   Unit test và test tích hợp
+results/                 Kết quả sinh ra khi chạy
+docs/                    Phân công và báo cáo của từng thành viên
+project/                 Đề cương (project_0) và báo cáo tiến độ (project_1)
+```
 
-| Policy | Gain | Normalized gain | Số câu đã hỏi |
-| :--- | :---: | :---: | :---: |
-| Random | 0.064 ± 0.031 | 0.108 ± 0.041 | 14.8 |
-| Rule-based | 0.100 ± 0.050 | 0.168 ± 0.063 | 31.9 |
+## Tài liệu
 
-LLM Agent chưa được chạy với API thật.
-
-Hạn chế cần lưu ý khi diễn giải:
-
-- **Kết quả Phase 6 là trên mô phỏng**, phụ thuộc giả định trong `evaluation/simulated_learner.py`
-  (tỉ lệ đoán 0.25, trượt 0.10, tiên quyết yếu làm giảm khả năng làm bài và tốc độ học, hệ số học
-  riêng cho từng loại action). Nếu không có thí nghiệm với người học thật, kết luận nên giới hạn
-  ở "LLM Agent đưa ra quyết định thích ứng phù hợp hơn" thay vì "LLM Agent giúp học tốt hơn".
-- **Phase 5 chưa có nhãn expert**, nên chưa có số liệu độ đồng thuận.
-- **Mỗi concept chỉ có 5 câu**, nên learner yếu thường dùng hết câu trước khi đạt 0.85.
-- Student model không phân biệt độ khó. Nội dung HINT/EXPLAIN hiện là mô tả ngắn từ dữ liệu
-  có sẵn, chưa phải nội dung giảng dạy đầy đủ.
-
----
-
-## 8. Phân công và tài liệu nhóm
-
-| Tài liệu | Nội dung |
-| :--- | :--- |
-| [TEAM_TASKS.md](TEAM_TASKS.md) | Phân công, phạm vi file, các quyết định đã chốt và còn mở |
-| [TEAM_MEMBER_1.md](TEAM_MEMBER_1.md) | Thành viên 1: hợp đồng dữ liệu, question bank, concept graph |
-| [TEAM_MEMBER_2.md](TEAM_MEMBER_2.md) | Thành viên 2: student model, action executor |
-| [TEAM_MEMBER_3.md](TEAM_MEMBER_3.md) | Thành viên 3: policies, engine, đánh giá |
-| [project/project_0.md](project/project_0.md) | Đề xuất đề tài, lộ trình và tài liệu tham khảo |
-| [project/project_1.md](project/project_1.md) | Khảo sát concept và prerequisite graph |
+- `project/project_0.md`: đề xuất đề tài và lộ trình; `project/project_1.md`: báo cáo tiến độ.
+- `docs/TEAM_TASKS.md`: phân công, các quyết định đã chốt và còn mở.
+- `docs/TEAM_MEMBER_1.md`, `docs/TEAM_MEMBER_2.md`, `docs/TEAM_MEMBER_3.md`: chi tiết phần việc của
+  từng thành viên.
+- `evaluation/decision_rubric.md`: quy trình và tiêu chí gán nhãn.

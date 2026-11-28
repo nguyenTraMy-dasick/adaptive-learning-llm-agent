@@ -88,6 +88,30 @@ class TestDecisionEvaluationRunner(unittest.TestCase):
             self.assertEqual(summary["valid_rate"], 1.0)
             json.dumps(records)  # kết quả phải serialize được
 
+    def test_llm_repeats_consistency_and_comparison(self):
+        class FirstAction:
+            def __call__(self, messages):
+                return '{"action_index": 0, "rationale": "t"}'
+
+        scenarios = json.loads(json.dumps(self.scenarios[:6]))
+        for sc in scenarios:  # nhãn giả: action đầu tiên
+            from adaptive_learning.action_space import build_available_actions
+            from adaptive_learning.policies import DecisionContext
+            from adaptive_learning.schemas import LearnerState
+            acts = build_available_actions(LearnerState.from_dict(sc["learner_state"]), self.qb,
+                                           DecisionContext.from_dict(sc["context"]))
+            a = acts[0].to_dict()
+            a.pop("rationale")
+            sc["expert_labels"] = [{"annotator": "T", "preferred_actions": [a]}]
+        records, summaries, comparisons = self.runner.run_evaluation(
+            ["random", "rule", "llm"], scenarios, self.qb, random_repeats=3, llm_repeats=2, llm_client=FirstAction())
+        self.assertEqual(sum(r["policy"] == "llm" for r in records), 12)
+        self.assertEqual(summaries["llm"]["consistency"], 1.0)
+        self.assertEqual(summaries["llm"]["exact_agreement"], 1.0)
+        self.assertIsNone(summaries["rule_based"]["consistency"])  # chạy một lần
+        pairs = {tuple(c["policies"]) for c in comparisons["acceptable"]}
+        self.assertIn(("rule_based", "llm"), pairs)
+
     def test_agreement_computed_when_labels_exist(self):
         sc = json.loads(json.dumps(self.scenarios[0]))  # S01: chỉ có ADVANCE Variables
         sc["expert_labels"] = [{"annotator": "T", "preferred_actions": [

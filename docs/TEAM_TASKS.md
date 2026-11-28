@@ -98,7 +98,7 @@ Chi tiết và hướng dẫn chạy: `TEAM_MEMBER_3.md`.
 - [x] **LLMPolicy**: prompt chứa graph, mastery, context, lỗi/action gần đây và danh sách action đánh số. Không gửi câu hỏi, đáp án hay ngưỡng của rule-based. LLM trả JSON `{"action_index", "rationale"}`; output sai thì hỏi lại (`max_retries`), sau đó dùng `fallback_policy` hoặc raise `LLMDecisionError`. Toàn bộ prompt và output thô được lưu ở `last_trace`. Client `OpenAICompatibleClient` chỉ dùng thư viện chuẩn, cấu hình qua `.env` (xem `.env.example`).
 - [x] **Engine**: validate → thực thi qua executor → cập nhật context → ghi log JSONL. Quyết định không hợp lệ, policy lỗi, hoặc executor từ chối (`valid=False`) thì state và context giữ nguyên. `run_session` dừng khi đạt mục tiêu, hết câu hỏi, hết action, hết ngân sách lượt, nhiều lượt invalid liên tiếp, hoặc (tùy chọn) quá nhiều lượt liên tiếp không hỏi câu nào.
 - [x] **Tích hợp với Thành viên 2 (20/10)**: engine chạy với `ActionExecutor`/`StudentModel` thật; có test tích hợp trong `tests/test_engine.py`.
-- [x] **Đánh giá Phase 5**: `evaluation/run_decision_evaluation.py`, `metrics.py`, `decision_rubric.md`, 12 scenario mẫu. `expert_labels` để trống có chủ đích, cần gán nhãn độc lập.
+- [x] **Đánh giá Phase 5**: `evaluation/run_decision_evaluation.py`, `metrics.py`, `decision_rubric.md`; 40 scenario sinh bởi `build_scenarios.py`; công cụ gán nhãn `annotation.py`; LLM chạy lặp và có chỉ số độ ổn định; Wilcoxon ghép cặp theo scenario. `expert_labels` để trống có chủ đích, cần gán nhãn độc lập.
 - [x] **Phase 6** (`run_learning_experiment.py`): learner mô phỏng (`evaluation/simulated_learner.py`, hồ sơ trong `data/simulated_learners.json`), cấu hình ở `configs/experiment_config.json`. Kết quả là bằng chứng trên mô phỏng, không thay cho thí nghiệm với người học thật.
 - [x] **Demo**: `scripts/run_demo.py` (learner mô phỏng hoặc người dùng tự trả lời với `--interactive`).
 - [ ] **Chạy LLM thật**: cần điền `.env`; chưa chạy được với API thật trong môi trường phát triển.
@@ -113,9 +113,19 @@ Chi tiết và hướng dẫn chạy: `TEAM_MEMBER_3.md`.
 - **Điều kiện ADVANCE**: do policy quyết định trong action space ở trên (rule-based: mastery ≥ 0.85 hoặc focus hết câu).
 - **Concept chưa có trong mastery**: StudentModel coi là `initial_mastery = 0.0`, rule-based dùng `unknown_mastery = 0.0` (khớp nhau); prompt LLM ghi "not assessed".
 
+## Quyết định đã chốt (28/11, nhóm tự quyết)
+
+- **Phạm vi:** không làm thí nghiệm với người học thật. Claim giới hạn ở "LLM Agent đưa ra quyết định thích ứng phù hợp hơn"; Phase 6 chỉ chạy trên learner mô phỏng.
+- **Student model:** giữ EMA, α = 0.4; BKT ghi vào hướng phát triển.
+- **Rule-based:** giữ nguyên ngưỡng của project_0, không tinh chỉnh.
+- **Question bank:** giữ 5 câu/concept, nêu là hạn chế. Đồng bộ Google Sheet theo CSV.
+- **Phase 5:** 40 scenario; ít nhất 2 người gán nhãn độc lập (không phải người viết luật rule-based), gán xong trước khi chạy LLM; chỉ số chính `acceptable_agreement`; báo cáo Cohen's kappa giữa người gán.
+- **LLM:** một model chính (thêm một model nhỏ nếu dư ngân sách); thử và đóng băng prompt trước khi chạy bộ đánh giá; temperature 0; Phase 5 chạy 3 lần mỗi scenario; `fallback_to_rule` tắt.
+- **Phase 6:** đóng băng tham số learner mô phỏng; 60 lượt, 10 seed cho random/rule, 3 seed cho LLM; Wilcoxon ghép cặp theo (learner, seed), mức ý nghĩa 0.05; phân tích độ nhạy với hệ số học × 0.5 và × 2.
+- **Kết quả:** commit các file trong `results/`; lượt chạy chính thức đặt tên riêng (ví dụ `results/phase5_final.json`). Báo cáo cuối dạng report, làm sau.
+
 ## Các quyết định còn mở
 
 - Nội dung EXPLAIN/REVIEW hiện là mô tả ngắn của concept trong graph, HINT là `common_error_type`. Nếu thử với người học thật cần nguồn nội dung giảng dạy cố định chi tiết hơn.
-- Mỗi concept chỉ có 5 câu: learner yếu dùng hết câu của một concept trước khi đạt 0.85 và buộc phải chuyển tiếp. Nên cân nhắc bổ sung câu (ít nhất cho các concept đầu) trước thí nghiệm chính thức.
 - StudentModel không phân biệt độ khó (câu Hard đúng cũng cộng như câu Easy).
-- Phân bố đáp án đúng đang lệch (A 9, B 30, C 25, D 6). Cần quyết định: trộn thứ tự option khi hiển thị (Thành viên 2, executor) hay cân lại thứ tự ngay trong CSV.
+- Phân bố đáp án đúng đang lệch (A 9, B 30, C 25, D 6) và nội dung HINT/EXPLAIN còn ngắn: không ảnh hưởng learner mô phỏng, chỉ cần xử lý nếu sau này thử với người thật.

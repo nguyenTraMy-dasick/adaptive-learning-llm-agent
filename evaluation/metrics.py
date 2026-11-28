@@ -12,6 +12,8 @@ Hai nhóm:
 """
 from __future__ import annotations
 
+import math
+import statistics
 from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
@@ -108,6 +110,94 @@ def summarize_decisions(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         for k in ("exact", "acceptable", "type"):
             summary[f"{k}_agreement"] = sum(a[k] for a in labeled) / len(labeled)
     return summary
+
+
+def cohen_kappa(labels_a: Sequence[Any], labels_b: Sequence[Any]) -> float | None:
+    """Cohen's kappa giữa hai annotator trên cùng danh sách mục; None nếu không xác định được."""
+    if len(labels_a) != len(labels_b):
+        raise ValueError("labels_a and labels_b must have the same length")
+    n = len(labels_a)
+    if n == 0:
+        return None
+    observed = sum(a == b for a, b in zip(labels_a, labels_b)) / n
+    count_a, count_b = Counter(labels_a), Counter(labels_b)
+    expected = sum(count_a[c] * count_b.get(c, 0) for c in count_a) / (n * n)
+    if expected >= 1.0:
+        return None
+    return (observed - expected) / (1.0 - expected)
+
+
+# ------------------------------------------------------------ statistics
+def wilcoxon_signed_rank(x: Sequence[float], y: Sequence[float], tol: float = 1e-12) -> dict[str, Any]:
+    """Kiểm định Wilcoxon signed-rank hai phía cho dữ liệu ghép cặp (x_i, y_i).
+
+    Bỏ các cặp có hiệu bằng 0 (cách của Wilcoxon), hạng trung bình cho giá trị bằng nhau.
+    p-value tính CHÍNH XÁC bằng phân phối hoán vị dấu (quy hoạch động) khi số cặp khác 0
+    ≤ 400, ngược lại dùng xấp xỉ chuẩn. effect_size là rank-biserial r = (W+ − W−) / (W+ + W−),
+    dương nghĩa là x thường lớn hơn y.
+    """
+    if len(x) != len(y):
+        raise ValueError("x and y must have the same length")
+    diffs = [float(a) - float(b) for a, b in zip(x, y)]
+    nonzero = [d for d in diffs if abs(d) > tol]
+    n = len(nonzero)
+    result: dict[str, Any] = {
+        "n_pairs": len(diffs),
+        "n_nonzero": n,
+        "mean_diff": statistics.fmean(diffs) if diffs else None,
+        "median_diff": statistics.median(diffs) if diffs else None,
+        "x_better": sum(d > tol for d in diffs),
+        "y_better": sum(d < -tol for d in diffs),
+    }
+    if n == 0:
+        return {**result, "w_plus": 0.0, "w_minus": 0.0, "p_value": 1.0, "effect_size": None, "method": "none"}
+
+    order = sorted(range(n), key=lambda i: abs(nonzero[i]))
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(abs(nonzero[order[j + 1]]) - abs(nonzero[order[i]])) <= tol:
+            j += 1
+        avg = (i + j) / 2 + 1  # hạng bắt đầu từ 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = avg
+        i = j + 1
+    w_plus = sum(r for r, d in zip(ranks, nonzero) if d > 0)
+    w_minus = sum(r for r, d in zip(ranks, nonzero) if d < 0)
+
+    if n <= 400:
+        doubled = [int(round(2 * r)) for r in ranks]  # hạng trung bình có thể là .5 → nhân 2 thành số nguyên
+        total = sum(doubled)
+        counts = [0] * (total + 1)
+        counts[0] = 1
+        reach = 0
+        for r in doubled:
+            for s in range(reach, -1, -1):
+                if counts[s]:
+                    counts[s + r] += counts[s]
+            reach += r
+        observed = int(round(2 * w_plus))
+        denom = 2 ** n
+        p_low = sum(counts[: observed + 1]) / denom
+        p_high = sum(counts[observed:]) / denom
+        p_value, method = min(1.0, 2 * min(p_low, p_high)), "exact"
+    else:
+        mean_w = n * (n + 1) / 4
+        tie_counts = Counter(ranks)
+        var_w = n * (n + 1) * (2 * n + 1) / 24 - sum(t ** 3 - t for t in tie_counts.values()) / 48
+        z = (w_plus - mean_w - math.copysign(0.5, w_plus - mean_w)) / math.sqrt(var_w) if var_w > 0 else 0.0
+        p_value, method = min(1.0, math.erfc(abs(z) / math.sqrt(2))), "normal"
+    return {**result, "w_plus": w_plus, "w_minus": w_minus, "p_value": p_value,
+            "effect_size": (w_plus - w_minus) / (w_plus + w_minus), "method": method}
+
+
+def decision_consistency(decisions: Sequence[Mapping[str, Any] | None]) -> float | None:
+    """Tỉ lệ lần chạy trùng với quyết định phổ biến nhất (1.0 = luôn chọn giống nhau)."""
+    if not decisions:
+        return None
+    keys = [_key(d) for d in decisions]
+    return Counter(keys).most_common(1)[0][1] / len(keys)
 
 
 # ----------------------------------------------------------- learning outcome

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Callable, Protocol, runtime_checkable
 
 from adaptive_learning.action_space import build_available_actions
-from adaptive_learning.policies.base import BasePolicy, DecisionContext
+from adaptive_learning.policies.base import BasePolicy, DecisionContext, PolicyUnavailableError
 from adaptive_learning.question_bank import QuestionBank
 from adaptive_learning.schemas import (
     Action,
@@ -172,7 +172,9 @@ class LearningEngine:
 
         try:
             decision = self.policy.select_action(learner_state, actions, self.context)
-        except Exception as exc:  # LLM lỗi định dạng, lỗi mạng... → bước invalid
+        except PolicyUnavailableError:
+            raise  # lỗi hạ tầng (API/quota): dừng phiên, không ghi là quyết định invalid
+        except Exception as exc:  # LLM trả lời sai định dạng... → bước invalid
             invalid = TurnResult(
                 decision=None,  # policy không trả được quyết định nào
                 valid=False,

@@ -57,21 +57,37 @@ nên policy vẫn có thể chuyển concept quá sớm; đây là một lỗi c
   (`max_retries`), sau đó dùng `fallback_policy` hoặc báo lỗi (engine ghi lượt invalid).
   `last_trace` lưu prompt, output thô và lỗi parse.
 
-Cấu hình LLM: copy `.env.example` thành `.env`, điền `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
+Cấu hình LLM: copy `.env.example` thành `.env`, điền `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
+(mẫu cho Gemini có sẵn trong file).
+
+Client (`llm_clients.py`) chịu được giới hạn của free tier:
+- `LLM_REQUESTS_PER_MINUTE` giãn cách request; lỗi tạm thời (HTTP 408/429/5xx, mất mạng, timeout)
+  được thử lại tối đa 6 lần, chờ theo `Retry-After`/`retryDelay` của server hoặc tăng dần 2, 4, 8... giây.
+- Hết số lần thử thì LLMPolicy raise `PolicyUnavailableError`: engine và các runner **dừng lại**
+  thay vì ghi lượt invalid, để lỗi hạ tầng không bị tính là quyết định sai của LLM.
+- Thí nghiệm học lưu từng phiên xong vào `<out>.partial.jsonl`; chạy lại cùng lệnh với `--resume`
+  để làm tiếp sau khi quota được làm mới.
+- Tùy chọn `LLM_REASONING_EFFORT` (gửi kèm `reasoning_effort`) và `LLM_SYSTEM_AS_USER` (gộp
+  system prompt vào tin nhắn user, cho model không hỗ trợ vai trò system).
 
 ## 5. Đánh giá
 
 ### Phase 5 — chất lượng quyết định
 
-`python evaluation/run_decision_evaluation.py [--policies random,rule,llm]`
+`python evaluation/run_decision_evaluation.py [--policies random,rule,llm] [--llm-repeats 3]`
 
-12 learner state mô phỏng trong `evaluation/decision_scenarios.json`. Mọi policy nhận cùng
-state, context và danh sách action. Cần ít nhất 2 người gán `expert_labels` độc lập theo
-`evaluation/decision_rubric.md` thì mới tính được agreement.
+40 learner state mô phỏng trong `evaluation/decision_scenarios.json`, sinh bởi
+`evaluation/build_scenarios.py`: mỗi scenario là một lịch sử học được phát lại qua engine,
+executor và student model thật. Mọi policy nhận cùng state, context và danh sách action.
+
+Gán nhãn bằng `evaluation/annotation.py` (xuất phiếu CSV/Markdown, nhập nhãn, tính Cohen's kappa
+giữa người gán), theo `evaluation/decision_rubric.md`. Chỉ số chính là `acceptable_agreement`;
+LLM chạy 3 lần mỗi scenario và có thêm chỉ số độ ổn định; các policy được so sánh bằng Wilcoxon
+ghép cặp theo scenario.
 
 ### Phase 6 — hiệu quả học (mô phỏng)
 
-`python evaluation/run_learning_experiment.py [--policies random,rule,llm] [--repeats 10] [--max-steps 60]`
+`python evaluation/run_learning_experiment.py [--policies random,rule,llm] [--repeats 10] [--llm-repeats 3] [--gain-scales 0.5,1,2]`
 
 Learner mô phỏng có kiến thức thật mà policy không thấy; policy chỉ thấy mastery của
 StudentModel. Pre/post-test là điểm kỳ vọng trên toàn bộ 70 câu theo kiến thức thật.
@@ -86,12 +102,15 @@ Kết quả mặc định (6 hồ sơ × 10 seed, 60 lượt mỗi phiên, ngày
 | Random | 0.064 ± 0.031 | 0.108 ± 0.041 | 14.8 |
 | Rule-based | 0.100 ± 0.050 | 0.168 ± 0.063 | 31.9 |
 
+Rule-based cao hơn Random ở 59/60 cặp (learner, seed), Wilcoxon signed-rank p < 0.001; kết luận
+giữ nguyên khi nhân hệ số học của learner với 0.5 hoặc 2 (phân tích độ nhạy, `--gain-scales`).
+
 Đây là bằng chứng trên mô phỏng, phụ thuộc giả định của simulator; không thay cho thí
 nghiệm với người học thật (project_0, Phase 6).
 
 ## 6. Kiểm thử
 
-`python -m unittest discover -s tests` (120 test, gồm cả Task 1 và Task 2).
+`python -m unittest discover -s tests` (148 test, gồm cả Task 1 và Task 2).
 
 | File | Nội dung |
 | :--- | :--- |
@@ -101,13 +120,13 @@ nghiệm với người học thật (project_0, Phase 6).
 | `tests/test_llm_policy.py` | Prompt không lộ đáp án, parse, hỏi lại, fallback, client HTTP |
 | `tests/test_engine.py` | Validate, invalid, điều kiện dừng, log JSONL, tích hợp với executor thật |
 | `tests/test_decision_evaluation.py` | Metric và runner Phase 5 |
-| `tests/test_learning_experiment.py` | Learner mô phỏng và runner Phase 6 |
+| `tests/test_learning_experiment.py` | Learner mô phỏng, runner Phase 6, so sánh ghép cặp, độ nhạy |
+| `tests/test_statistics_and_annotation.py` | Wilcoxon (đối chiếu liệt kê vét cạn), kappa, bộ scenario, công cụ gán nhãn |
 
 ## 7. Hạn chế và việc còn lại
 
 - Chưa chạy LLM với API thật (cần `.env`). Nên chạy Phase 5 với LLM trước, rồi Phase 6 với
   `--repeats` nhỏ vì mỗi lượt là một lần gọi API.
-- `expert_labels` của Phase 5 còn trống.
+- `expert_labels` của Phase 5 còn trống: nhóm cần gán nhãn trước khi chạy LLM.
 - Mỗi concept chỉ có 5 câu nên learner yếu thường dùng hết câu trước khi đạt 0.85.
-- Kết quả Phase 6 phụ thuộc giả định của simulator; nên báo cáo thêm phân tích độ nhạy
-  (đổi các hệ số học) nếu dùng làm kết quả chính.
+- Kết quả Phase 6 phụ thuộc giả định của simulator; luôn báo cáo kèm phân tích độ nhạy.

@@ -9,6 +9,8 @@ Luồng một lần ra quyết định:
 4. Output sai định dạng hoặc chọn ngoài danh sách → gửi lại lỗi cho model, thử tối đa
    `max_retries` lần. Vẫn lỗi → dùng `fallback_policy` nếu có, nếu không raise
    LLMDecisionError (engine ghi nhận bước đó là invalid).
+5. Lỗi gọi API (mạng, quota... sau khi client đã tự thử lại) → raise PolicyUnavailableError:
+   đây không phải quyết định sai của LLM nên engine dừng chạy thay vì ghi lượt invalid.
 
 Model không chấm câu trả lời và không cập nhật mastery. Rationale chỉ để phân tích.
 Prompt cố ý KHÔNG chứa ngưỡng mastery của rule-based policy, để LLM tự ra quyết định.
@@ -20,7 +22,7 @@ import json
 import re
 from typing import Any, Callable, Mapping, Sequence
 
-from adaptive_learning.policies.base import BasePolicy, DecisionContext, to_decision
+from adaptive_learning.policies.base import BasePolicy, DecisionContext, PolicyUnavailableError, to_decision
 from adaptive_learning.schemas import Action, LearnerState, PolicyDecision
 
 Message = Mapping[str, str]
@@ -205,9 +207,9 @@ class LLMPolicy(BasePolicy):
         for _ in range(self.max_retries + 1):
             try:
                 raw = self.model_client(list(messages))
-            except Exception as exc:  # lỗi mạng / API: ghi lại và thử lại
+            except Exception as exc:  # lỗi mạng / API / quota: không tính là quyết định sai
                 attempts.append({"raw": None, "error": f"client error: {type(exc).__name__}: {exc}"})
-                continue
+                raise PolicyUnavailableError(f"LLM API unavailable: {type(exc).__name__}: {exc}") from exc
             try:
                 action, rationale = parse_decision(raw, available_actions)
             except ValueError as exc:

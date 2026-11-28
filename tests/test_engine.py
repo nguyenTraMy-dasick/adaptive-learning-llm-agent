@@ -55,6 +55,14 @@ class FixedPolicy(BasePolicy):
         return self.decision
 
 
+class UnavailablePolicy(BasePolicy):
+    name = "unavailable"
+
+    def select_action(self, learner_state, available_actions, context=None):
+        from adaptive_learning.policies import PolicyUnavailableError
+        raise PolicyUnavailableError("quota exhausted")
+
+
 class CrashingPolicy(BasePolicy):
     name = "crash"
 
@@ -110,6 +118,14 @@ class TestLearningEngine(unittest.TestCase):
         result = engine.run_turn(LearnerState())
         self.assertFalse(result.valid)
         self.assertIn("model unavailable", result.error)
+        self.assertEqual(executor.calls, [])
+
+    def test_unavailable_policy_stops_instead_of_invalid(self):
+        from adaptive_learning.policies import PolicyUnavailableError
+        engine, executor = self.engine(UnavailablePolicy())
+        with self.assertRaises(PolicyUnavailableError):
+            engine.run_turn(LearnerState())
+        self.assertEqual(engine.logs, [])
         self.assertEqual(executor.calls, [])
 
     def test_review_prerequisite_changes_focus(self):

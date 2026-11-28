@@ -7,7 +7,13 @@ import unittest
 from _helpers import RE, RECURSION_INTRODUCED, ctx, question_bank
 
 from adaptive_learning.action_space import build_available_actions
-from adaptive_learning.policies import BasePolicy, LLMDecisionError, LLMPolicy, RuleBasedPolicy
+from adaptive_learning.policies import (
+    BasePolicy,
+    LLMDecisionError,
+    LLMPolicy,
+    PolicyUnavailableError,
+    RuleBasedPolicy,
+)
 from adaptive_learning.policies.llm_clients import LLMClientError, OpenAICompatibleClient, load_env_file
 from adaptive_learning.policies.llm_policy import build_user_prompt, parse_decision
 from adaptive_learning.schemas import ActionType, LearnerState
@@ -88,10 +94,13 @@ class TestLLMPolicy(unittest.TestCase):
         self.assertIn("invalid", model.calls[1][-1]["content"])
         self.assertEqual([a["error"] is None for a in policy.last_trace["attempts"]], [False, True])
 
-    def test_client_exception_is_retried(self):
+    def test_client_error_is_unavailable_not_invalid(self):
+        # Lỗi API/mạng (client đã tự thử lại) không phải quyết định sai: policy báo "không khả dụng".
         model = ScriptedModel(TimeoutError("slow"), json.dumps({"action_index": 0}))
-        decision = self.policy(model).select_action(self.state, self.actions, self.context)
-        self.assertEqual(decision.action_type, self.actions[0].action_type)
+        policy = self.policy(model, fallback_policy=RuleBasedPolicy(concept_graph=self.qb.concept_graph))
+        with self.assertRaises(PolicyUnavailableError):
+            policy.select_action(self.state, self.actions, self.context)
+        self.assertEqual(len(model.calls), 1)
 
     def test_fallback_after_all_retries_fail(self):
         model = ScriptedModel("bad", "still bad")
@@ -111,6 +120,87 @@ class TestLLMPolicy(unittest.TestCase):
             LLMPolicy("not callable")
         with self.assertRaises(ValueError):
             LLMPolicy(lambda m: "", max_retries=-1)
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
+        self.sleeps = []
+
+    def sleep(self, seconds):
+        self.sleeps.append(round(seconds, 3))
+        self.now += seconds
+
+    def clock(self):
+        return self.now
+
+
+OK_RESPONSE = {"choices": [{"message": {"content": '{"action_index": 0}'}}]}
+
+
+class TestClientRetriesAndPacing(unittest.TestCase):
+    def client(self, responses, **kw):
+        clock = FakeClock()
+        c = OpenAICompatibleClient("http://local/v1", "m", sleep=clock.sleep, clock=clock.clock, **kw)
+        queue = list(responses)
+
+        def send(req):
+            item = queue.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return item
+        c._send = send
+        return c, clock
+
+    def test_retries_rate_limit_with_server_delay_then_succeeds(self):
+        err = LLMClientError("HTTP 429", status=429, retryable=True, retry_after=7.0)
+        c, clock = self.client([err, err, OK_RESPONSE])
+        self.assertEqual(c([{"role": "user", "content": "x"}]), '{"action_index": 0}')
+        self.assertEqual(clock.sleeps, [7.0, 7.0])
+        self.assertEqual(c.calls, 3)
+
+    def test_exponential_backoff_without_hint(self):
+        err = LLMClientError("HTTP 503", status=503, retryable=True)
+        c, clock = self.client([err, err, err, OK_RESPONSE])
+        c([{"role": "user", "content": "x"}])
+        self.assertEqual(clock.sleeps, [2.0, 4.0, 8.0])
+
+    def test_gives_up_after_max_attempts(self):
+        err = LLMClientError("HTTP 429", status=429, retryable=True, retry_after=1.0)
+        c, _ = self.client([err] * 3, max_attempts=3)
+        with self.assertRaises(LLMClientError):
+            c([{"role": "user", "content": "x"}])
+
+    def test_non_retryable_error_raises_immediately(self):
+        c, clock = self.client([LLMClientError("HTTP 401", status=401, retryable=False), OK_RESPONSE])
+        with self.assertRaises(LLMClientError):
+            c([{"role": "user", "content": "x"}])
+        self.assertEqual(clock.sleeps, [])
+
+    def test_pacing_by_requests_per_minute(self):
+        c, clock = self.client([OK_RESPONSE] * 3, requests_per_minute=12)  # cách nhau 5 giây
+        for _ in range(3):
+            c([{"role": "user", "content": "x"}])
+        self.assertEqual(clock.sleeps, [5.0, 5.0])
+
+    def test_retry_delay_parsed_from_gemini_body(self):
+        from adaptive_learning.policies.llm_clients import _retry_after
+        self.assertEqual(_retry_after(None, '{"error": {"details": [{"retryDelay": "37s"}]}}'), 37.0)
+        self.assertEqual(_retry_after("12", ""), 12.0)
+        self.assertIsNone(_retry_after(None, "{}"))
+
+    def test_system_as_user_and_reasoning_effort(self):
+        c = OpenAICompatibleClient("http://local/v1", "m", system_as_user=True, reasoning_effort="low")
+        body = json.loads(c.build_request([{"role": "system", "content": "S"},
+                                           {"role": "user", "content": "U"}]).data)
+        self.assertEqual(body["messages"], [{"role": "user", "content": "S\n\nU"}])
+        self.assertEqual(body["reasoning_effort"], "low")
+
+    def test_from_env_optional_settings(self):
+        c = OpenAICompatibleClient.from_env({"LLM_BASE_URL": "http://x/v1", "LLM_MODEL": "m",
+                                             "LLM_REQUESTS_PER_MINUTE": "10", "LLM_SYSTEM_AS_USER": "1",
+                                             "LLM_REASONING_EFFORT": "low"})
+        self.assertEqual((c.min_interval, c.system_as_user, c.extra_body["reasoning_effort"]), (6.0, True, "low"))
 
 
 class TestOpenAICompatibleClient(unittest.TestCase):

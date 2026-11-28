@@ -6,40 +6,62 @@ student model và người học thật.
 
 ## 1. Quy trình
 
-1. Mỗi scenario gồm `learner_state`, `context` (focus concept, câu hỏi gần nhất, action trước)
-   và danh sách available actions sinh bởi `action_space.build_available_actions`.
-   Xem nhanh danh sách action của từng scenario bằng cách chạy
-   `python evaluation/run_decision_evaluation.py --policies rule` rồi mở `results/decision_eval.json`.
-2. **Ít nhất 2 annotator gán nhãn độc lập**, không xem quyết định của các policy trước khi gán.
-   Người viết luật của rule-based policy không nên là annotator duy nhất, nếu không
-   rule-based sẽ được lợi một cách giả tạo.
-3. Mỗi annotator thêm một phần tử vào `expert_labels` của scenario:
+**Thứ tự bắt buộc: gán nhãn xong rồi mới chạy LLM trên bộ scenario này.**
+
+1. **Người gán nhãn:** ít nhất 2 người, gán độc lập, không trao đổi trong lúc gán. Người viết luật
+   cho rule-based không tham gia gán (nếu không rule-based sẽ được lợi giả tạo). Không ai được xem
+   quyết định của bất kỳ policy nào trước khi gán xong.
+2. **Xuất phiếu** cho từng người (ví dụ A1, A2):
+
+   ```bash
+   python evaluation/annotation.py export --annotator A1
+   python evaluation/annotation.py export --annotator A2
+   ```
+
+   Mỗi người nhận `evaluation/annotations/<tên>.csv` (để điền) và `<tên>.md` (bản dễ đọc). Phiếu
+   chứa đúng thông tin mà policy nhận: mastery, bối cảnh phiên, lỗi và action gần đây, danh sách
+   action đánh số.
+3. **Điền phiếu:** cột `preferred` ghi số thứ tự action nên chọn (nhiều action ngang nhau thì cách
+   nhau bởi `;`, ví dụ `4;5`); cột `acceptable` ghi các action chấp nhận được nhưng không tối ưu
+   (có thể để trống); `notes` ghi lý do ngắn gọn. Dòng để trống `preferred` sẽ bị bỏ qua.
+4. **Nhập nhãn** (nhập lại cùng tên sẽ thay nhãn cũ của người đó):
+
+   ```bash
+   python evaluation/annotation.py import --annotator A1 evaluation/annotations/A1.csv
+   python evaluation/annotation.py import --annotator A2 evaluation/annotations/A2.csv
+   ```
+
+5. **Kiểm tra độ đồng thuận giữa người gán** trước khi diễn giải kết quả policy:
+
+   ```bash
+   python evaluation/annotation.py agreement
+   ```
+
+   In tỉ lệ đồng ý, Cohen's kappa trên action đầu tiên trong `preferred` và trên loại action, và
+   tỉ lệ hai người có ít nhất một preferred chung. Kappa thấp (dưới khoảng 0.4) nghĩa là tình huống
+   mơ hồ: nhóm nên xem lại mô tả hoặc ghi nhận trong báo cáo, **không** sửa nhãn để khớp với policy.
+6. **Chạy đánh giá:**
+
+   ```bash
+   python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 3
+   ```
+
+Nhãn được lưu trong `expert_labels` của từng scenario, dạng:
 
 ```json
 {
   "annotator": "A1",
-  "preferred_actions": [
-    {"action_type": "REVIEW_PREREQUISITE", "concept": "Functions", "difficulty": null}
-  ],
-  "acceptable_actions": [
-    {"action_type": "EXPLAIN", "concept": "Recursion", "difficulty": null}
-  ],
-  "scores": {"remediation": 2, "weak_concept": 2, "difficulty": null, "support_vs_ask": 2, "advance_timing": 2},
-  "notes": "Functions 0.45 là nguyên nhân khả dĩ; ôn tiên quyết trước khi hỏi tiếp."
+  "preferred_actions": [{"action_type": "REVIEW_PREREQUISITE", "concept": "Functions", "difficulty": null}],
+  "acceptable_actions": [{"action_type": "EXPLAIN", "concept": "Recursion", "difficulty": null}],
+  "notes": "Functions còn yếu là nguyên nhân khả dĩ."
 }
 ```
 
-   - `preferred_actions`: action tốt nhất (có thể nhiều hơn một nếu ngang nhau).
-   - `acceptable_actions`: chấp nhận được nhưng không tối ưu.
-   - Action phải lấy đúng từ danh sách available actions của scenario đó.
-4. Chạy lại `run_decision_evaluation.py`: script tự tính agreement khi có nhãn.
-5. Báo cáo thêm độ đồng thuận giữa các annotator (ví dụ Cohen's kappa trên `action_type`)
-   trước khi diễn giải kết quả policy.
-
 ## 2. Tiêu chí (theo project_0, Phase 5)
 
-Annotator chấm thêm từng tiêu chí cho **quyết định của mỗi policy** (khi đã che tên policy),
-thang 0 = sai, 1 = chấp nhận được, 2 = tốt; `null` nếu tiêu chí không áp dụng.
+Các tiêu chí dưới đây là **cách nghĩ khi chọn `preferred` / `acceptable`**: action tốt là action
+đạt các tiêu chí này. Chấm điểm 0/1/2 theo từng tiêu chí cho quyết định của từng policy (đã che tên
+policy) là bước phân tích lỗi tùy chọn sau khi có kết quả, hiện chưa có công cụ tự động.
 
 | Mã | Câu hỏi | Gợi ý chấm |
 | :--- | :--- | :--- |
@@ -61,8 +83,13 @@ thang 0 = sai, 1 = chấp nhận được, 2 = tốt; `null` nếu tiêu chí kh
 | `action_type_distribution` | Phân bố loại action mà policy chọn |
 | `flag_rate` | Tỉ lệ cờ heuristic tự động (bên dưới) |
 
-Random policy được chạy nhiều lần (`--random-repeats`, mặc định 20 seed) để ước lượng mức
-agreement ngẫu nhiên làm mốc so sánh.
+**Chỉ số chính đã chốt: `acceptable_agreement`** (`--primary-metric acceptable`). `exact_agreement`
+được báo cáo kèm.
+
+- Random chạy 20 seed (`--random-repeats`) để làm mức nền; LLM chạy 3 lần mỗi scenario
+  (`--llm-repeats`) và báo cáo thêm `consistency`: tỉ lệ lần chạy trùng quyết định phổ biến nhất.
+- Agreement của mỗi policy được lấy trung bình theo từng scenario (qua các lần chạy và các người
+  gán), rồi so sánh từng cặp policy bằng **Wilcoxon signed-rank ghép cặp theo scenario**.
 
 ### Cờ heuristic tự động (chỉ để tham khảo)
 
@@ -79,9 +106,15 @@ Ngưỡng ở `evaluation/metrics.py` (`FlagConfig`), cố ý khác ngưỡng c�
 
 ## 4. Bộ scenario hiện có
 
-12 scenario trong `decision_scenarios.json`, phủ các tình huống: bắt đầu phiên, concept mới
-chưa có dữ liệu, concept yếu do tiên quyết yếu, concept yếu khi tiên quyết vững, mastery trung
-bình vừa sai, mastery khá vừa đúng, đã thành thạo, sai lặp cùng một kiểu lỗi, hết câu hỏi,
-vừa giải thích xong, đúng liên tiếp nhưng mastery còn thấp, quay lại sau khi ôn tiên quyết.
-`expert_labels` đang để trống có chủ đích. Nên bổ sung thêm scenario (khoảng 30–50) trước khi
-báo cáo kết quả chính thức.
+40 scenario trong `decision_scenarios.json`, sinh bởi `evaluation/build_scenarios.py`. Mỗi scenario
+là một lịch sử học được phát lại qua engine, executor và student model thật, nên mastery, lịch sử
+lỗi và action khớp đúng với hệ thống, và mọi action trong lịch sử đều hợp lệ. Mô tả chỉ kể lại tình
+huống, không gợi ý action nên chọn.
+
+Các tình huống phủ: bắt đầu phiên; concept mới chưa có dữ liệu; sai câu đầu khi tiên quyết vững hoặc
+yếu; đúng sai xen kẽ; sau HINT/EXPLAIN vẫn sai hoặc đã đúng; đúng liên tiếp và chỉ còn câu Hard; hết
+câu hỏi khi mastery còn thấp; sai lặp cùng kiểu lỗi; chuyển concept khi tiên quyết chưa vững; quay
+lại sau khi ôn tiên quyết.
+
+Muốn thêm hoặc sửa scenario: sửa danh sách `SCENARIOS` trong `build_scenarios.py` rồi chạy lại
+`python evaluation/build_scenarios.py` (nhãn đã có được giữ theo id). Không sửa tay file JSON.

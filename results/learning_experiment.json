@@ -3,12 +3,16 @@
     "description": "Cấu hình thí nghiệm Phase 6 (run_learning_experiment.py). Tham số dòng lệnh ghi đè giá trị ở đây.",
     "seed": 0,
     "repeats": 10,
+    "llm_repeats": 3,
     "policies": [
       "random",
       "rule"
     ],
     "max_steps": 60,
     "max_turns_without_question": null,
+    "gain_scales": [
+      1.0
+    ],
     "mastery_goal": 0.85,
     "learners_path": "data/simulated_learners.json",
     "student_model": {
@@ -181,6 +185,202 @@
       }
     }
   },
+  "comparisons": [
+    {
+      "policies": [
+        "random",
+        "rule_based"
+      ],
+      "metric": "gain",
+      "n_pairs": 60,
+      "n_nonzero": 60,
+      "mean_diff": -0.03666888188436477,
+      "median_diff": -0.028663102719205608,
+      "x_better": 1,
+      "y_better": 59,
+      "w_plus": 2.0,
+      "w_minus": 1828.0,
+      "p_value": 5.204170427930421e-18,
+      "effect_size": -0.9978142076502732,
+      "method": "exact"
+    }
+  ],
+  "by_gain_scale": {
+    "1": {
+      "summary": {
+        "random": {
+          "gain": {
+            "mean": 0.0636895952923837,
+            "sd": 0.030876600695979865,
+            "n": 60
+          },
+          "normalized_gain": {
+            "mean": 0.1075383966996762,
+            "sd": 0.04130983447619858,
+            "n": 60
+          },
+          "n_questions": {
+            "mean": 14.8,
+            "sd": 3.685978930754502,
+            "n": 60
+          },
+          "efficiency": {
+            "mean": 0.004517506962286015,
+            "sd": 0.002355037585486905,
+            "n": 60
+          },
+          "gain_per_turn": {
+            "mean": 0.0010614932548730616,
+            "sd": 0.0005146100115996644,
+            "n": 60
+          },
+          "steps_to_goal": {
+            "mean": null,
+            "sd": null,
+            "n": 0
+          },
+          "invalid_turns": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 60
+          },
+          "concepts_mastered_model": {
+            "mean": 0.38333333333333336,
+            "sd": 0.5551505114790765,
+            "n": 60
+          },
+          "goal_reached_rate": 0.0,
+          "by_learner": {
+            "novice": {
+              "mean": 0.06778207899462436,
+              "sd": 0.010949384982453216,
+              "n": 10
+            },
+            "knows_basics": {
+              "mean": 0.056830189275245746,
+              "sd": 0.008430237861142689,
+              "n": 10
+            },
+            "weak_functions": {
+              "mean": 0.05222800015587984,
+              "sd": 0.010714033241525221,
+              "n": 10
+            },
+            "fast_learner": {
+              "mean": 0.12351932628649827,
+              "sd": 0.020701945074002828,
+              "n": 10
+            },
+            "slow_learner": {
+              "mean": 0.03630901281482156,
+              "sd": 0.008706799797402548,
+              "n": 10
+            },
+            "near_mastery": {
+              "mean": 0.045468964227232456,
+              "sd": 0.006606673967425552,
+              "n": 10
+            }
+          }
+        },
+        "rule_based": {
+          "gain": {
+            "mean": 0.10035847717674846,
+            "sd": 0.04986247391150002,
+            "n": 60
+          },
+          "normalized_gain": {
+            "mean": 0.1677423035528084,
+            "sd": 0.062717903458676,
+            "n": 60
+          },
+          "n_questions": {
+            "mean": 31.85,
+            "sd": 4.309331616741841,
+            "n": 60
+          },
+          "efficiency": {
+            "mean": 0.003222443851481123,
+            "sd": 0.0016888185755564412,
+            "n": 60
+          },
+          "gain_per_turn": {
+            "mean": 0.0016726412862791411,
+            "sd": 0.0008310412318583336,
+            "n": 60
+          },
+          "steps_to_goal": {
+            "mean": null,
+            "sd": null,
+            "n": 0
+          },
+          "invalid_turns": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "n": 60
+          },
+          "concepts_mastered_model": {
+            "mean": 0.8833333333333333,
+            "sd": 1.290009416161491,
+            "n": 60
+          },
+          "goal_reached_rate": 0.0,
+          "by_learner": {
+            "novice": {
+              "mean": 0.11221395533077043,
+              "sd": 0.011058005486796077,
+              "n": 10
+            },
+            "knows_basics": {
+              "mean": 0.08157977663134301,
+              "sd": 0.010611390091889595,
+              "n": 10
+            },
+            "weak_functions": {
+              "mean": 0.07736484572244809,
+              "sd": 0.012837585291885976,
+              "n": 10
+            },
+            "fast_learner": {
+              "mean": 0.2016130900371098,
+              "sd": 0.02154273197722446,
+              "n": 10
+            },
+            "slow_learner": {
+              "mean": 0.060595468527734044,
+              "sd": 0.004554889595168056,
+              "n": 10
+            },
+            "near_mastery": {
+              "mean": 0.06878372681108544,
+              "sd": 0.004766189818277935,
+              "n": 10
+            }
+          }
+        }
+      },
+      "comparisons": [
+        {
+          "policies": [
+            "random",
+            "rule_based"
+          ],
+          "metric": "gain",
+          "n_pairs": 60,
+          "n_nonzero": 60,
+          "mean_diff": -0.03666888188436477,
+          "median_diff": -0.028663102719205608,
+          "x_better": 1,
+          "y_better": 59,
+          "w_plus": 2.0,
+          "w_minus": 1828.0,
+          "p_value": 5.204170427930421e-18,
+          "effect_size": -0.9978142076502732,
+          "method": "exact"
+        }
+      ]
+    }
+  },
   "sessions": [
     {
       "policy": "random",
@@ -221,7 +421,8 @@
         "Functions": 0.1471315625,
         "Scope": 0.2064343492028778,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -262,7 +463,8 @@
         "Functions": 0.22398924054202504,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -303,7 +505,8 @@
         "Functions": 0.05,
         "Scope": 0.12481249999999999,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -344,7 +547,8 @@
         "Functions": 0.2466074078401582,
         "Scope": 0.1841169046649334,
         "Recursion": 0.099875
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -385,7 +589,8 @@
         "Functions": 0.19870165219064873,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -426,7 +631,8 @@
         "Functions": 0.12481249999999999,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -467,7 +673,8 @@
         "Functions": 0.05,
         "Scope": 0.099875,
         "Recursion": 0.12481249999999999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -508,7 +715,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -549,7 +757,8 @@
         "Functions": 0.23606250605468748,
         "Scope": 0.2550214730297651,
         "Recursion": 0.1041634337288021
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -590,7 +799,8 @@
         "Functions": 0.3092565149270601,
         "Scope": 0.44599615041058005,
         "Recursion": 0.30119750409552387
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -631,7 +841,8 @@
         "Functions": 0.20463625000000002,
         "Scope": 0.21390609085583734,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -672,7 +883,8 @@
         "Functions": 0.28996785974782513,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -713,7 +925,8 @@
         "Functions": 0.05,
         "Scope": 0.12481249999999999,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -754,7 +967,8 @@
         "Functions": 0.3422321991308036,
         "Scope": 0.19108700944517062,
         "Recursion": 0.099875
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -795,7 +1009,8 @@
         "Functions": 0.25210114913874115,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -836,7 +1051,8 @@
         "Functions": 0.17112499999999997,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -877,7 +1093,8 @@
         "Functions": 0.05,
         "Scope": 0.099875,
         "Recursion": 0.12481249999999999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -918,7 +1135,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -959,7 +1177,8 @@
         "Functions": 0.33827800468749997,
         "Scope": 0.2653400839314743,
         "Recursion": 0.10597044597728467
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1000,7 +1219,8 @@
         "Functions": 0.4454797069963742,
         "Scope": 0.47764810014593256,
         "Recursion": 0.30646938943888086
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1041,7 +1261,8 @@
         "Functions": 0.28835875,
         "Scope": 0.30632949546527066,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1082,7 +1303,8 @@
         "Functions": 0.3647080850375277,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1123,7 +1345,8 @@
         "Functions": 0.15,
         "Scope": 0.22331249999999997,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1164,7 +1387,8 @@
         "Functions": 0.4114709150117716,
         "Scope": 0.2841503439906301,
         "Recursion": 0.11099714133955493
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1205,7 +1429,8 @@
         "Functions": 0.33082734396624214,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1246,7 +1471,8 @@
         "Functions": 0.258375,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1287,7 +1513,8 @@
         "Functions": 0.15,
         "Scope": 0.198875,
         "Recursion": 0.13193749999999999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1328,7 +1555,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1369,7 +1597,8 @@
         "Functions": 0.4079329515625,
         "Scope": 0.3542294591657096,
         "Recursion": 0.11432589931037121
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1410,7 +1639,8 @@
         "Functions": 0.5038502641546505,
         "Scope": 0.544343486002783,
         "Recursion": 0.3709463382814999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1451,7 +1681,8 @@
         "Functions": 0.23902625,
         "Scope": 0.3703078794699588,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1492,7 +1723,8 @@
         "Functions": 0.4315353023647142,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1533,7 +1765,8 @@
         "Functions": 0.05,
         "Scope": 0.199625,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1574,7 +1807,8 @@
         "Functions": 0.42706584113371837,
         "Scope": 0.3332890838546234,
         "Recursion": 0.14975
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1615,7 +1849,8 @@
         "Functions": 0.38891498394022284,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1656,7 +1891,8 @@
         "Functions": 0.199625,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1697,7 +1933,8 @@
         "Functions": 0.05,
         "Scope": 0.14975,
         "Recursion": 0.199625
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1738,7 +1975,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1779,7 +2017,8 @@
         "Functions": 0.3964872359375,
         "Scope": 0.45564027892085707,
         "Recursion": 0.16963144438018585
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1820,7 +2059,8 @@
         "Functions": 0.5074464334808134,
         "Scope": 0.7459224878324255,
         "Recursion": 0.5166452522339062
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1861,7 +2101,8 @@
         "Functions": 0.09922039062500002,
         "Scope": 0.12670525896573948,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1902,7 +2143,8 @@
         "Functions": 0.13119472109299302,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1943,7 +2185,8 @@
         "Functions": 0.05,
         "Scope": 0.08740624999999999,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -1984,7 +2227,8 @@
         "Functions": 0.15028513581561043,
         "Scope": 0.11481118173386075,
         "Recursion": 0.0749375
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2025,7 +2269,8 @@
         "Functions": 0.11793479542413612,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2066,7 +2311,8 @@
         "Functions": 0.08740624999999999,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2107,7 +2353,8 @@
         "Functions": 0.05,
         "Scope": 0.0749375,
         "Recursion": 0.08740624999999999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2148,7 +2395,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2189,7 +2437,8 @@
         "Functions": 0.14635196364746092,
         "Scope": 0.15166654582365843,
         "Recursion": 0.07591930375674731
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2230,7 +2479,8 @@
         "Functions": 0.1880839566397044,
         "Scope": 0.251996264195364,
         "Recursion": 0.180060175883041
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2271,7 +2521,8 @@
         "Functions": 0.7488324999999999,
         "Scope": 0.7735363869967176,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2312,7 +2563,8 @@
         "Functions": 0.7757008478006425,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2353,7 +2605,8 @@
         "Functions": 0.7,
         "Scope": 0.73825,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2394,7 +2647,8 @@
         "Functions": 0.7922535803159949,
         "Scope": 0.7624484822888702,
         "Recursion": 0.7254999999999999
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2435,7 +2689,8 @@
         "Functions": 0.7637800123845174,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2476,7 +2731,8 @@
         "Functions": 0.73825,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2517,7 +2773,8 @@
         "Functions": 0.7,
         "Scope": 0.7254999999999999,
         "Recursion": 0.73825
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2558,7 +2815,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2599,7 +2857,8 @@
         "Functions": 0.791035159375,
         "Scope": 0.7937017686191785,
         "Recursion": 0.7261078434526088
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "random",
@@ -2640,7 +2899,8 @@
         "Functions": 0.8226351433128897,
         "Scope": 0.8602485297443028,
         "Recursion": 0.8154477069984092
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2680,7 +2940,8 @@
         "Functions": 0.328109773681852,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2720,7 +2981,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2761,7 +3023,8 @@
         "Functions": 0.2832495612526019,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2801,7 +3064,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2841,7 +3105,8 @@
         "Functions": 0.28578377246128533,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2881,7 +3146,8 @@
         "Functions": 0.17288914156682694,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2921,7 +3187,8 @@
         "Functions": 0.12491116567285977,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -2962,7 +3229,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3002,7 +3270,8 @@
         "Functions": 0.44322900438794277,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3042,7 +3311,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3082,7 +3352,8 @@
         "Functions": 0.4138050218622385,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3123,7 +3394,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3164,7 +3436,8 @@
         "Functions": 0.3507875906948567,
         "Scope": 0.5631648867383242,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3205,7 +3478,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3245,7 +3519,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3285,7 +3560,8 @@
         "Functions": 0.5559568333667706,
         "Scope": 0.1239079495849216,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3325,7 +3601,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3366,7 +3643,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3406,7 +3684,8 @@
         "Functions": 0.2928653725042171,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3447,7 +3726,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3487,7 +3767,8 @@
         "Functions": 0.4755097564030556,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3528,7 +3809,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3569,7 +3851,8 @@
         "Functions": 0.41912573904276657,
         "Scope": 0.6249360050901358,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3610,7 +3893,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3650,7 +3934,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3690,7 +3975,8 @@
         "Functions": 0.6026982193281633,
         "Scope": 0.21811467432144693,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3730,7 +4016,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3771,7 +4058,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3812,7 +4100,8 @@
         "Functions": 0.42660100842876086,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3853,7 +4142,8 @@
         "Functions": 0.15,
         "Scope": 0.15,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3894,7 +4184,8 @@
         "Functions": 0.6075187303549625,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3934,7 +4225,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -3975,7 +4267,8 @@
         "Functions": 0.6084885331982884,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4016,7 +4309,8 @@
         "Functions": 0.4852437509356316,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4056,7 +4350,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4096,7 +4391,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4137,7 +4433,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4177,7 +4474,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4217,7 +4515,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4257,7 +4556,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4297,7 +4597,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4337,7 +4638,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4378,7 +4680,8 @@
         "Functions": 0.15840641753015888,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4418,7 +4721,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4458,7 +4762,8 @@
         "Functions": 0.11166728735287712,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4498,7 +4803,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4538,7 +4844,8 @@
         "Functions": 0.08129029766446674,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4579,7 +4886,8 @@
         "Functions": 0.3017151834764554,
         "Scope": 0.1863749629037716,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4619,7 +4927,8 @@
         "Functions": 0.24434287511563638,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4659,7 +4968,8 @@
         "Functions": 0.05,
         "Scope": 0.05,
         "Recursion": 0.05
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4699,7 +5009,8 @@
         "Functions": 0.8623634913212042,
         "Scope": 0.752322150678212,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4740,7 +5051,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4781,7 +5093,8 @@
         "Functions": 0.794917216950926,
         "Scope": 0.7940452064361138,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4822,7 +5135,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4863,7 +5177,8 @@
         "Functions": 0.8217433517503259,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4903,7 +5218,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4944,7 +5260,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -4983,7 +5300,8 @@
         "Functions": 0.8377134980355613,
         "Scope": 0.7275657024705334,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -5024,7 +5342,8 @@
         "Functions": 0.827272983865879,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     },
     {
       "policy": "rule_based",
@@ -5065,7 +5384,8 @@
         "Functions": 0.7,
         "Scope": 0.7,
         "Recursion": 0.7
-      }
+      },
+      "gain_scale": 1.0
     }
   ]
 }

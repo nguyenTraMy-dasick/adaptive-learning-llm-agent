@@ -97,6 +97,11 @@ class DecisionContext:
         )
 
 
+class PolicyUnavailableError(RuntimeError):
+    """Policy không ra được quyết định vì lỗi hạ tầng (API, mạng, quota), không phải vì
+    quyết định sai. Engine KHÔNG ghi đây là lượt invalid mà dừng lại để chạy tiếp sau."""
+
+
 def action_key(action: Action | PolicyDecision) -> tuple[ActionType, str | None, str | None]:
     """Khóa so khớp action: (action_type, concept, difficulty); bỏ qua rationale."""
     return (action.action_type, action.concept, action.difficulty)

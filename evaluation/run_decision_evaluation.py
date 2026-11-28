@@ -7,7 +7,7 @@ available_actions (sinh bởi action_space.build_available_actions).
 Ví dụ:
     python evaluation/run_decision_evaluation.py
     python evaluation/run_decision_evaluation.py --policies random,rule --random-repeats 50
-    python evaluation/run_decision_evaluation.py --policies random,rule,llm   # cần LLM_* trong môi trường
+    python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 3   # cần .env
 
 Kết quả ghi ra results/decision_eval.json (từng quyết định + tổng hợp) và in bảng tóm tắt.
 Không cần StudentModel / ActionExecutor (Thành viên 2).
@@ -15,6 +15,7 @@ Không cần StudentModel / ActionExecutor (Thành viên 2).
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -33,6 +34,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from adaptive_learning.action_space import build_available_actions  # noqa: E402
 from adaptive_learning.policies import (  # noqa: E402
     BasePolicy,
+    PolicyUnavailableError,
     DecisionContext,
     LLMPolicy,
     RandomPolicy,
@@ -41,7 +43,13 @@ from adaptive_learning.policies import (  # noqa: E402
 from adaptive_learning.policies.llm_clients import OpenAICompatibleClient, load_env_file  # noqa: E402
 from adaptive_learning.question_bank import QuestionBank  # noqa: E402
 from adaptive_learning.schemas import LearnerState  # noqa: E402
-from metrics import auto_flags, scenario_agreement, summarize_decisions  # noqa: E402
+from metrics import (  # noqa: E402
+    auto_flags,
+    decision_consistency,
+    scenario_agreement,
+    summarize_decisions,
+    wilcoxon_signed_rank,
+)
 
 DEFAULT_SCENARIOS = PROJECT_ROOT / "evaluation" / "decision_scenarios.json"
 DEFAULT_OUT = PROJECT_ROOT / "results" / "decision_eval.json"
@@ -70,7 +78,9 @@ def evaluate_policy(
             decision = policy.select_action(state, actions, context)
             valid = BasePolicy.validate(decision, actions)
             decision_dict = decision.to_dict()
-        except Exception as exc:  # LLM lỗi... → quyết định invalid
+        except PolicyUnavailableError:
+            raise  # lỗi API/quota: dừng, không tính là quyết định sai
+        except Exception as exc:  # LLM trả lời sai định dạng... → quyết định invalid
             valid, decision_dict, error = False, None, f"{type(exc).__name__}: {exc}"
         trace = getattr(policy, "last_trace", None)
         records.append({
@@ -88,65 +98,142 @@ def evaluate_policy(
     return records
 
 
-def build_policies(names: list[str], question_bank: QuestionBank, seed: int) -> dict[str, list[BasePolicy]]:
-    policies: dict[str, list[BasePolicy]] = {}
+def build_policies(names: list[str], question_bank: QuestionBank, llm_client: Any = None) -> dict[str, BasePolicy]:
+    """Policy tất định (rule, llm). Random được tạo theo từng seed trong run_evaluation."""
+    policies: dict[str, BasePolicy] = {}
     for name in names:
         if name == "random":
-            policies[name] = []  # tạo theo từng lần lặp (seed + i)
-        elif name == "rule":
-            policies[name] = [RuleBasedPolicy(concept_graph=question_bank.concept_graph)]
+            continue
+        if name == "rule":
+            policies[name] = RuleBasedPolicy(concept_graph=question_bank.concept_graph)
         elif name == "llm":
-            load_env_file(PROJECT_ROOT / ".env")
-            client = OpenAICompatibleClient.from_env()
-            policies[name] = [LLMPolicy(client, concept_graph=question_bank.concept_graph)]
+            if llm_client is None:
+                load_env_file(PROJECT_ROOT / ".env")
+                llm_client = OpenAICompatibleClient.from_env()
+            policies[name] = LLMPolicy(llm_client, concept_graph=question_bank.concept_graph)
         else:
             raise SystemExit(f"Unknown policy {name!r}; choose from random, rule, llm")
     return policies
 
 
-def main() -> int:
+def per_scenario_agreement(records: list[dict[str, Any]], metric: str) -> dict[str, float]:
+    """Trung bình agreement (qua các lần chạy) cho từng scenario có nhãn."""
+    values: dict[str, list[float]] = {}
+    for r in records:
+        if r.get("agreement"):
+            values.setdefault(r["scenario"], []).append(r["agreement"][metric])
+    return {sid: sum(v) / len(v) for sid, v in values.items()}
+
+
+def consistency_by_scenario(records: list[dict[str, Any]]) -> float | None:
+    """Độ ổn định trung bình qua scenario; None nếu mỗi scenario chỉ chạy một lần."""
+    by_scenario: dict[str, list[Any]] = {}
+    for r in records:
+        by_scenario.setdefault(r["scenario"], []).append(r["decision"] if r["valid"] else None)
+    if not by_scenario or all(len(v) < 2 for v in by_scenario.values()):
+        return None
+    scores = [decision_consistency(v) for v in by_scenario.values()]
+    return sum(scores) / len(scores)
+
+
+def compare_policies(records_by_policy: dict[str, list[dict[str, Any]]], metric: str) -> list[dict[str, Any]]:
+    """Wilcoxon ghép cặp theo scenario trên agreement (chỉ các scenario có nhãn)."""
+    per = {name: per_scenario_agreement(recs, metric) for name, recs in records_by_policy.items()}
+    out = []
+    for a, b in itertools.combinations(per, 2):
+        common = sorted(set(per[a]) & set(per[b]))
+        if not common:
+            continue
+        test = wilcoxon_signed_rank([per[a][s] for s in common], [per[b][s] for s in common])
+        out.append({"policies": [a, b], "metric": metric, **test})
+    return out
+
+
+def run_evaluation(
+    names: list[str],
+    scenarios: list[dict[str, Any]],
+    question_bank: QuestionBank,
+    seed: int = 0,
+    random_repeats: int = 20,
+    llm_repeats: int = 3,
+    llm_client: Any = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, list[dict[str, Any]]]]:
+    policies = build_policies(names, question_bank, llm_client)
+    records_by_policy: dict[str, list[dict[str, Any]]] = {}
+    for name in names:
+        if name == "random":
+            records = []
+            for i in range(random_repeats):
+                records += evaluate_policy(RandomPolicy(seed=seed + i), scenarios, question_bank, run_id=i)
+        elif name == "llm":
+            records = []
+            for i in range(llm_repeats):  # LLM có thể trả lời khác nhau giữa các lần chạy
+                records += evaluate_policy(policies[name], scenarios, question_bank, run_id=i)
+        else:
+            records = evaluate_policy(policies[name], scenarios, question_bank)
+        records_by_policy[policies[name].name if name in policies else "random"] = records
+
+    summaries: dict[str, Any] = {}
+    for name, records in records_by_policy.items():
+        summary = summarize_decisions(records)
+        summary["consistency"] = consistency_by_scenario(records)
+        summaries[name] = summary
+    comparisons = {m: compare_policies(records_by_policy, m) for m in ("acceptable", "exact")}
+    all_records = [r for recs in records_by_policy.values() for r in recs]
+    return all_records, summaries, comparisons
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Phase 5: đánh giá quyết định của các policy.")
     parser.add_argument("--scenarios", type=Path, default=DEFAULT_SCENARIOS)
     parser.add_argument("--policies", default="random,rule", help="Danh sách cách nhau bởi dấu phẩy: random,rule,llm")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--random-repeats", type=int, default=20, help="Số lần chạy RandomPolicy (seed, seed+1, ...)")
+    parser.add_argument("--llm-repeats", type=int, default=3, help="Số lần chạy LLM trên mỗi scenario")
+    parser.add_argument("--primary-metric", choices=["acceptable", "exact"], default="acceptable",
+                        help="Chỉ số chính (chốt trước khi xem kết quả)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     question_bank = QuestionBank()
     scenarios = load_scenarios(args.scenarios)
     names = [n.strip() for n in args.policies.split(",") if n.strip()]
-    policies = build_policies(names, question_bank, args.seed)
-
-    all_records: list[dict[str, Any]] = []
-    summaries: dict[str, Any] = {}
-    for name in names:
-        if name == "random":
-            records = []
-            for i in range(args.random_repeats):
-                records += evaluate_policy(RandomPolicy(seed=args.seed + i), scenarios, question_bank, run_id=i)
-        else:
-            records = evaluate_policy(policies[name][0], scenarios, question_bank)
-        all_records += records
-        summaries[name] = summarize_decisions(records)
+    try:
+        records, summaries, comparisons = run_evaluation(
+            names, scenarios, question_bank, args.seed, args.random_repeats, args.llm_repeats
+        )
+    except PolicyUnavailableError as exc:
+        print(f"Dừng vì không gọi được LLM: {exc}\n"
+              "Kiểm tra .env, giới hạn request của tài khoản (thử đặt LLM_REQUESTS_PER_MINUTE) rồi chạy lại.",
+              file=sys.stderr)
+        return 2
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump({"summary": summaries, "records": all_records}, f, ensure_ascii=False, indent=2)
+        json.dump({"primary_metric": args.primary_metric, "summary": summaries, "comparisons": comparisons,
+                   "records": records}, f, ensure_ascii=False, indent=2)
 
     try:
         shown = args.out.resolve().relative_to(PROJECT_ROOT)
     except ValueError:
         shown = args.out
-    print(f"Scenarios: {len(scenarios)} | kết quả: {shown}")
+    print(f"Scenarios: {len(scenarios)} | chỉ số chính: {args.primary_metric}_agreement | kết quả: {shown}")
     for name, s in summaries.items():
-        print(f"\n[{name}] n={s['n']} valid_rate={s['valid_rate']:.2f} labeled={s['labeled_scenarios']}")
+        print(f"\n[{name}] n={s['n']} valid_rate={s['valid_rate']:.2f} labeled={s['labeled_scenarios']}"
+              + (f" consistency={s['consistency']:.2f}" if s.get("consistency") is not None else ""))
         if s["labeled_scenarios"]:
             print(f"  agreement exact={s['exact_agreement']:.2f} acceptable={s['acceptable_agreement']:.2f} "
                   f"type={s['type_agreement']:.2f}")
         print("  action types: " + ", ".join(f"{k} {v:.0%}" for k, v in s["action_type_distribution"].items()))
         if s["flag_rate"]:
             print("  auto flags:   " + ", ".join(f"{k} {v:.0%}" for k, v in s["flag_rate"].items()))
+    primary = comparisons.get(args.primary_metric, [])
+    if primary:
+        print(f"\nSo sánh ghép cặp theo scenario (Wilcoxon, {args.primary_metric}_agreement):")
+        for c in primary:
+            a, b = c["policies"]
+            print(f"  {a} vs {b}: n={c['n_pairs']} chênh lệch TB={c['mean_diff']:+.3f} "
+                  f"({a} tốt hơn {c['x_better']}, {b} tốt hơn {c['y_better']}) p={c['p_value']:.4f}")
     if not any(s["labeled_scenarios"] for s in summaries.values()):
         print("\nChưa có nhãn expert trong scenarios nên chưa tính agreement (xem decision_rubric.md).")
     return 0
