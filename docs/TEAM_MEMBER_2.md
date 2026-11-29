@@ -218,14 +218,14 @@ python -m unittest discover -s tests -p "test_*.py"
 Kết quả:
 
 ```text
-Ran 99 tests
+Ran 148 tests
 OK
 ```
 
-Đã chạy thêm compile check:
+Compile check hiện tại:
 
 ```bash
-python -m compileall -q src tests
+python -m compileall -q src tests evaluation
 ```
 
 Kết quả compile thành công.
@@ -268,16 +268,13 @@ StudentModel đảm nhiệm.
 - [x] Triển khai `ASK`, `HINT`, `EXPLAIN`, `REVIEW_PREREQUISITE`, `ADVANCE`.
 - [x] Trả về `TurnResult` tương thích với engine.
 - [x] Viết test cho các trường hợp đúng, sai, biên mastery và câu hỏi lặp.
-- [x] Chạy toàn bộ 99 test thành công sau rà soát.
+- [x] Chạy toàn bộ test suite thành công (148 tests; xác minh ngày 29/11/2026).
 
-Các quyết định còn cần nhóm cân nhắc ở giai đoạn tích hợp:
-
-- Có muốn thay `history_limit=10` bằng một giá trị cấu hình trong
-  `experiment_config.json` hay không.
-- Có muốn sử dụng `question_strategy="random"` cho thực nghiệm hay giữ
-  `"first"` để dễ tái lập.
-- Nội dung hint hiện dùng `common_error_type`; nếu cần hint chi tiết hơn, nhóm
-  nên bổ sung nguồn nội dung cố định riêng thay vì để policy hoặc LLM tự tạo.
+Các lựa chọn thực nghiệm hiện được chốt trong `configs/experiment_config.json`:
+`learning_rate=0.4`, `history_limit=10` và `question_strategy="first"`.
+Nội dung hint tiếp tục lấy từ `common_error_type`; explanation của concept lấy
+từ graph. Đây là nội dung ngắn, phù hợp với learner mô phỏng hiện tại; cần nguồn
+giảng dạy chi tiết hơn nếu phạm vi sau này mở rộng sang người học thật.
 
 ### 8.1. Đối chiếu yêu cầu và điểm cần nhóm tích hợp
 
@@ -287,9 +284,8 @@ Các quyết định còn cần nhóm cân nhắc ở giai đoạn tích hợp:
 - **Hợp đồng `recent_actions`:** câu hỏi được ghi là
   `ASK:<question_id>:<concept>:correct|wrong`; action không hỏi ghi
   `<ACTION>:<concept>`. `recent_errors` chỉ thêm `common_error_type` khi trả lời
-  sai. Các fixture trong `evaluation/decision_scenarios.json` vẫn mô tả format
-  provisional khác; Thành viên 3 cần đồng bộ fixture/tài liệu của mình nếu các
-  phần đó dùng trường lịch sử này để đánh giá.
+  sai. Các scenario Phase 5 hiện đã đồng bộ và `TEAM_TASKS.md` ghi nhận hợp đồng
+  này là quyết định đã chốt.
 - **Nội dung:** `ASK` trả explanation của câu sau khi đã chấm; `EXPLAIN` và
   `REVIEW_PREREQUISITE` đọc description cố định từ concept graph; `HINT` dùng
   `common_error_type` của câu gần nhất thuộc concept và không đọc answer key.
@@ -299,17 +295,34 @@ Các quyết định còn cần nhóm cân nhắc ở giai đoạn tích hợp:
   `correct_answer` và `option_error_mapping` luôn trỏ đúng lựa chọn. Phân bố đáp
   án đúng lệch trong dữ liệu vẫn là quyết định cần nhóm thống nhất; nếu muốn
   xáo trộn, phải tạo Question hiển thị mới đồng thời remap answer key và mapping.
-- **Phase 6:** ghi chú đầu
-  `evaluation/run_learning_experiment.py` còn nói StudentModel/ActionExecutor
-  đang thiếu. Hai thành phần đã được triển khai; phần learner mô phỏng và
-  pre/post-test vẫn chưa có. Thành viên 3 nên cập nhật trạng thái phụ thuộc trong
-  file thuộc phạm vi của họ trước khi chạy experiment.
+- **Tích hợp:** `TEAM_TASKS.md` xác nhận engine và experiment Phase 6 đã dùng
+  `ActionExecutor`/`StudentModel`; các policy dùng chung learner state và action
+  space. Student model dùng cùng tham số cấu hình cho mọi policy.
 
 ### 8.2. Xác minh sau khi rà soát
 
-Đã chạy lại toàn bộ test hiện có sau khi bổ sung kiểm tra responder:
+Xác minh hiện tại sau khi đọc README mới và đối chiếu phần Member 2:
 
 ```text
-Ran 99 tests
+Ran 148 tests
 OK
 ```
+
+`python -m compileall -q src tests evaluation` và
+`python scripts/validate_question_bank.py --strict` cũng thành công; validator
+cho kết quả `PASSED` với 14 concept, 21 cạnh và 70 câu hỏi.
+
+### 8.3. Trạng thái phối hợp theo README (29/11/2026)
+
+- Cấu hình `.env` hiện chọn `gemini-3.8-flash` và đã có các biến kết nối; khóa
+  không được ghi vào báo cáo hay log.
+- Đã thử `python scripts/run_demo.py --policy llm --steps 10`. Lần chạy trong
+  sandbox bị chặn socket; lần chạy có quyền kết nối không nhận được output sau
+  thời gian chờ dài nên đã dừng. Vì vậy smoke test chưa xác nhận được kết nối,
+  phản hồi model hay prompt trên API thật.
+- Prompt hiện tại của `LLMPolicy` yêu cầu chọn index trong available actions,
+  trả JSON và không đưa question/answer key cho model. Đây là đánh giá tĩnh;
+  chưa nên ghi là prompt đã được chốt sau thử nghiệm thật.
+- Phase 5 đang chờ hai phiếu độc lập được điền và import. Chỉ chạy agreement
+  rồi đánh giá theo README sau khi hoàn tất nhãn; không dùng quyết định policy
+  hoặc luật rule-based để định hướng nhãn.
