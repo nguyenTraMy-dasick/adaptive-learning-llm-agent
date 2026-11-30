@@ -272,3 +272,40 @@ Dưới đây là danh sách đối chiếu toàn bộ các đầu việc đã h
 - [x] **7. Bộ unit tests kiểm chứng hệ thống**
   - *Trạng thái:* Đã xong
   - *Ghi chú:* Hoàn thành `test_question_bank.py` với 30/30 tests PASS.
+
+---
+
+## 6. Gán nhãn quyết định Phase 5 (30/11/2026)
+
+### 6.1. Công việc đã hoàn thành
+
+- Xuất phiếu A1 bằng `python evaluation/annotation.py export --annotator A1`.
+- Hoàn thành 40 scenario trong `evaluation/annotations/A1.csv`; bản đọc thuận
+  tiện được lưu tại `evaluation/annotations/A1.md`.
+- Nhập nhãn bằng
+  `python evaluation/annotation.py import --annotator A1 evaluation/annotations/A1.csv`.
+  Kết quả: 40 scenario được nhập, 0 dòng bị bỏ qua.
+- Nhãn A1 được lưu trong `expert_labels` của
+  `evaluation/decision_scenarios.json`. Các lựa chọn `preferred` và `acceptable`
+  tham chiếu đến danh sách action của từng scenario; ghi chú được lưu trong
+  `notes`.
+
+### 6.2. Trạng thái phối hợp
+
+- A1 đã nhập; A2 chưa nhập. Trước khi import, cần xác nhận cột `scenario_id` của
+  A2 có mã `S01`–`S40` tương ứng với từng dòng. Nếu cột này vẫn chứa lặp chữ
+  `scenario_id`, lệnh import sẽ báo không tìm thấy scenario.
+- Chưa chạy `agreement` hoặc đánh giá policy. Thực hiện các bước này sau khi A2
+  được nhập và hoàn tất rà soát hai phiếu.
+
+### 6.3. Lệnh tiếp theo
+
+Sau khi A2 được xác nhận có mã scenario hợp lệ:
+
+```bash
+python evaluation/annotation.py import --annotator A2 evaluation/annotations/A2.csv
+python evaluation/annotation.py agreement
+```
+
+Sau đó chạy các lệnh đánh giá Phase 5/6 theo README và lưu kết quả bằng tên file
+riêng cho đợt chạy chính thức.

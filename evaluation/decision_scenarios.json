@@ -20,7 +20,20 @@
         "last_correct": null,
         "step": 0
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Chỉ có một hành động khả dụng khi phiên bắt đầu."
+        }
+      ]
     },
     {
       "id": "S02",
@@ -78,7 +91,20 @@
         "last_correct": true,
         "step": 16
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Functions",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Concept mới, bắt đầu bằng câu Easy để xác định mức độ."
+        }
+      ]
     },
     {
       "id": "S03",
@@ -165,7 +191,26 @@
         "last_correct": false,
         "step": 37
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Vừa sai câu Medium; gợi ý vào lỗi Recursion, đồng thời Functions là tiên quyết yếu."
+        }
+      ]
     },
     {
       "id": "S04",
@@ -239,7 +284,26 @@
         "last_correct": false,
         "step": 27
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Lists",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Sai câu Easy đầu tiên; cần hỗ trợ hoặc luyện lại ở mức phù hợp."
+        }
+      ]
     },
     {
       "id": "S05",
@@ -304,7 +368,20 @@
         "last_correct": false,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Mastery còn thấp và vừa sai Medium; giải thích lỗi trước khi tăng độ khó."
+        }
+      ]
     },
     {
       "id": "S06",
@@ -372,7 +449,20 @@
         "last_correct": true,
         "step": 24
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Conditionals",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đã đúng ba câu và mastery khá; tiếp tục Medium trước khi tăng độ khó."
+        }
+      ]
     },
     {
       "id": "S07",
@@ -435,7 +525,20 @@
         "last_correct": true,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Boolean expressions",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đã đúng liên tiếp kể cả Hard; lựa chọn khả dụng tiếp theo là Medium."
+        }
+      ]
     },
     {
       "id": "S08",
@@ -506,7 +609,26 @@
         "last_correct": false,
         "step": 24
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "notes": "Lỗi Scope lặp lại; đưa hỗ trợ tập trung vào concept hiện tại."
+        }
+      ]
     },
     {
       "id": "S09",
@@ -579,7 +701,26 @@
         "last_correct": false,
         "step": 26
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "notes": "Đã hết câu hỏi; sau khi sai Hard cần gợi ý hoặc giải thích."
+        }
+      ]
     },
     {
       "id": "S10",
@@ -659,7 +800,26 @@
         "last_correct": false,
         "step": 33
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Dictionaries",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Vừa giải thích nhưng vẫn sai; thử gợi ý cụ thể rồi luyện Easy."
+        }
+      ]
     },
     {
       "id": "S11",
@@ -729,7 +889,20 @@
         "last_correct": true,
         "step": 24
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "For loops & range",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Sau một lỗi đã trả lời đúng hai câu; tiếp tục ở mức Medium."
+        }
+      ]
     },
     {
       "id": "S12",
@@ -819,7 +992,20 @@
         "last_correct": true,
         "step": 40
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Functions đã vững sau ôn tập; quay lại concept Recursion còn yếu."
+        }
+      ]
     },
     {
       "id": "S13",
@@ -866,7 +1052,26 @@
         "last_correct": false,
         "step": 7
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Data types",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Sai câu Easy đầu; gợi ý về lỗi kiểu dữ liệu trước khi hỏi tiếp."
+        }
+      ]
     },
     {
       "id": "S14",
@@ -910,7 +1115,26 @@
         "last_correct": false,
         "step": 5
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "notes": "Data types và tiên quyết Variables đều yếu; củng cố tiên quyết trước."
+        }
+      ]
     },
     {
       "id": "S15",
@@ -970,7 +1194,26 @@
         "last_correct": false,
         "step": 15
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "notes": "Expressions mastery thấp, hai lỗi gần nhất; hỗ trợ trước khi tiếp tục."
+        }
+      ]
     },
     {
       "id": "S16",
@@ -1035,7 +1278,26 @@
         "last_correct": false,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Strings",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Đã sai lại sau HINT; giải thích concept rồi quay về Easy."
+        }
+      ]
     },
     {
       "id": "S17",
@@ -1099,7 +1361,20 @@
         "last_correct": true,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Strings",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đã tiến bộ sau HINT; củng cố bằng câu Easy trước."
+        }
+      ]
     },
     {
       "id": "S18",
@@ -1174,7 +1449,20 @@
         "last_correct": true,
         "step": 30
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Lists",
+              "difficulty": "Hard"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Mastery cao và chỉ còn câu Hard chưa làm."
+        }
+      ]
     },
     {
       "id": "S19",
@@ -1253,7 +1541,26 @@
         "last_correct": false,
         "step": 31
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Tuples & unpacking",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Sai câu Easy đầu của Tuples; đưa gợi ý trước khi hỏi lại."
+        }
+      ]
     },
     {
       "id": "S20",
@@ -1335,7 +1642,26 @@
         "last_correct": false,
         "step": 33
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Dictionaries",
+              "difficulty": null
+            }
+          ],
+          "notes": "Lists là tiên quyết yếu và lỗi gần đây liên quan đến Lists; ôn nền trước."
+        }
+      ]
     },
     {
       "id": "S21",
@@ -1404,7 +1730,20 @@
         "last_correct": true,
         "step": 25
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "While loops",
+              "difficulty": "Hard"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đúng bốn câu liên tiếp, mastery cao, chỉ còn Hard."
+        }
+      ]
     },
     {
       "id": "S22",
@@ -1471,7 +1810,26 @@
         "last_correct": false,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Boolean expressions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sai câu đầu của While loops và Boolean là tiên quyết yếu."
+        }
+      ]
     },
     {
       "id": "S23",
@@ -1541,7 +1899,26 @@
         "last_correct": false,
         "step": 23
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sai cả hai câu Easy; cần hỗ trợ trước khi chuyển sang độ khó cao hơn."
+        }
+      ]
     },
     {
       "id": "S24",
@@ -1611,7 +1988,20 @@
         "last_correct": false,
         "step": 24
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đã giải thích nhưng vẫn sai; đổi sang HINT trước câu tiếp theo."
+        }
+      ]
     },
     {
       "id": "S25",
@@ -1676,7 +2066,26 @@
         "last_correct": false,
         "step": 19
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Hai lỗi liên tiếp về return và mastery rất thấp; hỗ trợ tập trung."
+        }
+      ]
     },
     {
       "id": "S26",
@@ -1737,7 +2146,20 @@
         "last_correct": true,
         "step": 18
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Functions",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đúng Easy và Medium; tiếp tục Medium để củng cố trước Hard."
+        }
+      ]
     },
     {
       "id": "S27",
@@ -1804,7 +2226,26 @@
         "last_correct": false,
         "step": 20
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "notes": "Scope mới và Functions là tiên quyết yếu; ôn Functions trước."
+        }
+      ]
     },
     {
       "id": "S28",
@@ -1886,7 +2327,20 @@
         "last_correct": true,
         "step": 36
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Recursion",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Recursion mới bắt đầu, các tiên quyết đều vững; đánh giá bằng Easy."
+        }
+      ]
     },
     {
       "id": "S29",
@@ -1971,7 +2425,20 @@
         "last_correct": true,
         "step": 38
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Recursion",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đã đúng Easy và Medium; tiếp tục Medium để củng cố."
+        }
+      ]
     },
     {
       "id": "S30",
@@ -2060,7 +2527,26 @@
         "last_correct": false,
         "step": 40
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Vừa sai Hard và có mastery trung bình; gợi ý trước khi luyện tiếp."
+        }
+      ]
     },
     {
       "id": "S31",
@@ -2152,7 +2638,26 @@
         "last_correct": false,
         "step": 41
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Mastery thấp, nhiều lỗi và đã hết câu; giải thích lại concept."
+        }
+      ]
     },
     {
       "id": "S32",
@@ -2245,7 +2750,20 @@
         "last_correct": true,
         "step": 45
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Hard"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đúng bốn câu liên tiếp, mastery cao; chỉ còn Hard."
+        }
+      ]
     },
     {
       "id": "S33",
@@ -2324,7 +2842,20 @@
         "last_correct": true,
         "step": 33
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Đúng hai Easy; chuyển lên Medium để đánh giá tiếp."
+        }
+      ]
     },
     {
       "id": "S34",
@@ -2406,7 +2937,26 @@
         "last_correct": false,
         "step": 34
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Tuples & unpacking",
+              "difficulty": "Medium"
+            }
+          ],
+          "notes": "Vừa sai Medium sau hai câu Easy đúng; gợi ý rồi luyện lại Medium."
+        }
+      ]
     },
     {
       "id": "S35",
@@ -2476,7 +3026,26 @@
         "last_correct": false,
         "step": 23
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "For loops & range",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "For loops & range",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sai hai câu Easy cùng lỗi range; giải thích trước khi tiếp tục."
+        }
+      ]
     },
     {
       "id": "S36",
@@ -2536,7 +3105,20 @@
         "last_correct": true,
         "step": 15
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Data types vừa được củng cố; quay lại Expressions đang rất yếu."
+        }
+      ]
     },
     {
       "id": "S37",
@@ -2600,7 +3182,20 @@
         "last_correct": true,
         "step": 19
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Boolean expressions",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Sau một lỗi đã trả lời đúng; tiếp tục ở Medium."
+        }
+      ]
     },
     {
       "id": "S38",
@@ -2642,7 +3237,26 @@
         "last_correct": false,
         "step": 5
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "notes": "Vừa sai Hard ở mastery trung bình; gợi ý lỗi truy vết nhiều bước."
+        }
+      ]
     },
     {
       "id": "S39",
@@ -2699,7 +3313,26 @@
         "last_correct": true,
         "step": 14
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Strings",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Expressions là tiên quyết yếu; cân nhắc ôn nền trước câu Strings tiếp."
+        }
+      ]
     },
     {
       "id": "S40",
@@ -2768,7 +3401,20 @@
         "last_correct": true,
         "step": 24
       },
-      "expert_labels": []
+      "expert_labels": [
+        {
+          "annotator": "A1",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Scope",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Sau HINT đã trả lời đúng Easy; tăng dần lên Medium."
+        }
+      ]
     }
   ]
-}
+}\n
