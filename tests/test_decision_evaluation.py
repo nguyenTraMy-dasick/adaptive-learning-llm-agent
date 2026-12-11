@@ -112,6 +112,39 @@ class TestDecisionEvaluationRunner(unittest.TestCase):
         pairs = {tuple(c["policies"]) for c in comparisons["acceptable"]}
         self.assertIn(("rule_based", "llm"), pairs)
 
+    def test_resume_after_api_failure(self):
+        import tempfile
+        from pathlib import Path
+
+        class Client:
+            def __init__(self, budget, model="m1"):
+                self.budget, self.model, self.calls = budget, model, 0
+
+            def __call__(self, messages):
+                if self.calls >= self.budget:
+                    raise TimeoutError("quota")
+                self.calls += 1
+                return '{"action_index": 0, "rationale": "t"}'
+
+        scenarios = self.scenarios[:5]  # S01 chỉ có 1 action nên không tốn request
+        with tempfile.TemporaryDirectory() as tmp:
+            ckpt = Path(tmp) / "x.partial.jsonl"
+            with self.assertRaises(self.runner.PolicyUnavailableError):
+                self.runner.run_evaluation(["llm"], scenarios, self.qb, llm_repeats=2,
+                                           llm_client=Client(5), checkpoint=ckpt)
+            done = self.runner.load_checkpoint(ckpt)
+            # Lượt 1: S01 (miễn phí) + 4 request; lượt 2: S01 (miễn phí) + S02 (request thứ 5), dừng ở S03
+            self.assertEqual(len(done), 7)
+            with self.assertRaises(SystemExit):  # đổi model giữa chừng bị chặn
+                self.runner.run_evaluation(["llm"], scenarios, self.qb, llm_repeats=2,
+                                           llm_client=Client(100, model="m2"), done=done, checkpoint=ckpt)
+            client = Client(100)
+            records, _, _ = self.runner.run_evaluation(["llm"], scenarios, self.qb, llm_repeats=2,
+                                                       llm_client=client, done=done, checkpoint=ckpt)
+            self.assertEqual(len(records), 10)
+            self.assertEqual(client.calls, 3)  # chỉ gọi cho phần còn thiếu (S03–S05 lượt 2)
+            self.assertTrue(all(r["valid"] for r in records))
+
     def test_agreement_computed_when_labels_exist(self):
         sc = json.loads(json.dumps(self.scenarios[0]))  # S01: chỉ có ADVANCE Variables
         sc["expert_labels"] = [{"annotator": "T", "preferred_actions": [

@@ -66,9 +66,21 @@ def evaluate_policy(
     scenarios: list[dict[str, Any]],
     question_bank: QuestionBank,
     run_id: int = 0,
+    policy_key: str | None = None,
+    done: dict[tuple[str, int, str], dict[str, Any]] | None = None,
+    checkpoint: Path | None = None,
 ) -> list[dict[str, Any]]:
+    """Chạy policy trên mọi scenario. Với `done`/`checkpoint` (dùng cho LLM): bỏ qua các quyết
+    định đã có, và ghi nối từng quyết định mới vào checkpoint để --resume khi bị dừng."""
+    policy_key = policy_key or policy.name
+    done = done or {}
+    model = getattr(getattr(policy, "model_client", None), "model", None)
     records = []
     for sc in scenarios:
+        key = (policy_key, run_id, sc["id"])
+        if key in done:
+            records.append(done[key])
+            continue
         state = LearnerState.from_dict(sc["learner_state"])
         context = DecisionContext.from_dict(sc.get("context"))
         actions = build_available_actions(state, question_bank, context)
@@ -83,10 +95,11 @@ def evaluate_policy(
         except Exception as exc:  # LLM trả lời sai định dạng... → quyết định invalid
             valid, decision_dict, error = False, None, f"{type(exc).__name__}: {exc}"
         trace = getattr(policy, "last_trace", None)
-        records.append({
+        record = {
             "scenario": sc["id"],
             "run": run_id,
             "policy": policy.name,
+            "policy_key": policy_key,
             "valid": valid,
             "decision": decision_dict,
             "error": error,
@@ -94,8 +107,30 @@ def evaluate_policy(
             "flags": auto_flags(decision_dict if valid else None, state.mastery, sc.get("context") or {}, action_dicts),
             "n_available_actions": len(actions),
             "llm_fallback_used": bool(trace.get("fallback_used")) if isinstance(trace, dict) and trace else None,
-        })
+        }
+        if model:
+            record["llm_model"] = model
+        records.append(record)
+        if checkpoint is not None:
+            checkpoint.parent.mkdir(parents=True, exist_ok=True)
+            with open(checkpoint, "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
     return records
+
+
+def checkpoint_path(out: Path) -> Path:
+    return out.with_name(out.stem + ".partial.jsonl")
+
+
+def load_checkpoint(path: Path) -> dict[tuple[str, int, str], dict[str, Any]]:
+    done: dict[tuple[str, int, str], dict[str, Any]] = {}
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    done[(r["policy_key"], int(r["run"]), r["scenario"])] = r
+    return done
 
 
 def build_policies(names: list[str], question_bank: QuestionBank, llm_client: Any = None) -> dict[str, BasePolicy]:
@@ -157,8 +192,16 @@ def run_evaluation(
     random_repeats: int = 20,
     llm_repeats: int = 3,
     llm_client: Any = None,
+    done: dict[tuple[str, int, str], dict[str, Any]] | None = None,
+    checkpoint: Path | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, list[dict[str, Any]]]]:
     policies = build_policies(names, question_bank, llm_client)
+    if "llm" in policies and done:
+        current = getattr(policies["llm"].model_client, "model", None)
+        previous = {r.get("llm_model") for r in done.values() if r.get("llm_model")}
+        if current and previous and previous != {current}:
+            raise SystemExit(f"Checkpoint được chạy với model {sorted(previous)}, nhưng .env đang là {current!r}. "
+                             "Đổi lại LLM_MODEL cho khớp, hoặc chạy lại từ đầu (bỏ --resume).")
     records_by_policy: dict[str, list[dict[str, Any]]] = {}
     for name in names:
         if name == "random":
@@ -168,7 +211,8 @@ def run_evaluation(
         elif name == "llm":
             records = []
             for i in range(llm_repeats):  # LLM có thể trả lời khác nhau giữa các lần chạy
-                records += evaluate_policy(policies[name], scenarios, question_bank, run_id=i)
+                records += evaluate_policy(policies[name], scenarios, question_bank, run_id=i,
+                                           policy_key="llm", done=done, checkpoint=checkpoint)
         else:
             records = evaluate_policy(policies[name], scenarios, question_bank)
         records_by_policy[policies[name].name if name in policies else "random"] = records
@@ -193,25 +237,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--primary-metric", choices=["acceptable", "exact"], default="acceptable",
                         help="Chỉ số chính (chốt trước khi xem kết quả)")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--resume", action="store_true",
+                        help="Dùng lại các quyết định LLM đã có trong <out>.partial.jsonl (sau khi bị dừng vì quota/mạng)")
     args = parser.parse_args(argv)
 
     question_bank = QuestionBank()
     scenarios = load_scenarios(args.scenarios)
     names = [n.strip() for n in args.policies.split(",") if n.strip()]
+    ckpt = checkpoint_path(args.out)
+    done = load_checkpoint(ckpt) if args.resume else {}
+    if args.resume:
+        print(f"--resume: dùng lại {len(done)} quyết định LLM đã có trong {ckpt.name}")
+    elif ckpt.exists() and "llm" in names:
+        ckpt.unlink()  # lượt chạy mới: bỏ tiến độ cũ
     try:
         records, summaries, comparisons = run_evaluation(
-            names, scenarios, question_bank, args.seed, args.random_repeats, args.llm_repeats
+            names, scenarios, question_bank, args.seed, args.random_repeats, args.llm_repeats,
+            done=done, checkpoint=ckpt if "llm" in names else None,
         )
     except PolicyUnavailableError as exc:
-        print(f"Dừng vì không gọi được LLM: {exc}\n"
-              "Kiểm tra .env, giới hạn request của tài khoản (thử đặt LLM_REQUESTS_PER_MINUTE) rồi chạy lại.",
-              file=sys.stderr)
+        saved = len(load_checkpoint(ckpt))
+        print(f"\nDừng vì không gọi được LLM: {exc}\n"
+              f"Đã lưu {saved} quyết định LLM vào {ckpt.name}. Khi quota được làm mới (hoặc mạng ổn định), "
+              "chạy lại ĐÚNG lệnh vừa rồi và thêm --resume.", file=sys.stderr)
         return 2
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump({"primary_metric": args.primary_metric, "summary": summaries, "comparisons": comparisons,
                    "records": records}, f, ensure_ascii=False, indent=2)
+    try:
+        ckpt.unlink()  # đã có kết quả đầy đủ
+    except OSError:
+        pass
 
     try:
         shown = args.out.resolve().relative_to(PROJECT_ROOT)

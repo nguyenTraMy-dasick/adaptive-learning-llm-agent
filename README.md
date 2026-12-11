@@ -81,11 +81,13 @@ mô phỏng có sẵn: `novice`, `knows_basics`, `weak_functions`, `fast_learner
    ```env
    LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
    LLM_API_KEY=<API key của bạn>
-   LLM_MODEL=gemini-3.8-flash
+   LLM_MODEL=gemini-3.5-flash-lite
    LLM_REQUESTS_PER_MINUTE=10
    ```
 
-   - **`LLM_MODEL`:** chép đúng tên model trong Google AI Studio, vì tên model thay đổi thường xuyên.
+   - **`LLM_MODEL`:** nhóm dùng **Gemini Flash-Lite** vì free tier cho khoảng 500 request/ngày
+     (Gemini Flash chỉ khoảng 20 request/ngày, không đủ để chạy thí nghiệm). Chép đúng tên model
+     trong Google AI Studio, vì tên model thay đổi thường xuyên. **Dùng một model cho mọi lần chạy.**
    - **`LLM_REQUESTS_PER_MINUTE`:** đặt bằng hoặc thấp hơn giới hạn của tài khoản (xem trang
      *Rate limit* trong AI Studio). Client tự giãn cách các request; nếu vẫn bị giới hạn, client tự
      chờ rồi thử lại.
@@ -131,7 +133,9 @@ python evaluation/annotation.py agreement
 python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 3 --out results/decision_eval_final.json
 ```
 
-LLM chạy 3 lần mỗi tình huống (khoảng 120 request). Kết quả gồm: tỉ lệ quyết định trùng với nhãn
+LLM chạy 3 lần mỗi tình huống (khoảng 117 request; tình huống chỉ có một action thì không cần gọi
+API). Nếu bị dừng vì hết quota hoặc mất mạng, chạy lại **đúng lệnh đó** và thêm `--resume`: các
+quyết định đã có được giữ lại. Kết quả gồm: tỉ lệ quyết định trùng với nhãn
 (chỉ số chính là `acceptable_agreement`), độ ổn định của LLM giữa các lần chạy, phân bố loại action,
 các lỗi sư phạm dễ nhận ra (chuyển concept quá sớm, câu quá khó...) và kiểm định Wilcoxon giữa các
 policy.
@@ -147,9 +151,10 @@ python evaluation/run_learning_experiment.py --policies random,rule,llm --llm-re
 - Mỗi phiên là một policy dạy một learner mô phỏng trong 60 lượt. Learner có "kiến thức thật" mà
   policy không nhìn thấy; điểm trước và sau phiên được tính trên kiến thức đó.
 - Các policy được so sánh bằng kiểm định Wilcoxon ghép cặp.
-- Lệnh có LLM cần khoảng 1.080 request (60 lượt × 6 learner × 3 seed), nên có thể vượt giới hạn
-  request mỗi ngày. Khi bị dừng, chương trình giữ lại các phiên đã xong; hôm sau chạy lại **đúng
-  lệnh đó** và thêm `--resume` để làm tiếp.
+- Lệnh có LLM cần khoảng 1.060 request (59 lượt cần quyết định × 6 learner × 3 seed), vượt quota
+  một ngày của free tier. Khi bị dừng, chương trình giữ lại các phiên đã xong; sau khi quota được
+  làm mới (khoảng 14–15h giờ Việt Nam) chạy lại **đúng lệnh đó** và thêm `--resume` để làm tiếp.
+  Không đổi `LLM_MODEL` giữa các lần chạy tiếp; chương trình sẽ báo lỗi nếu model khác.
 
 ### 6. Kết quả
 

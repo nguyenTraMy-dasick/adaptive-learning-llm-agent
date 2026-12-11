@@ -194,6 +194,10 @@ class LLMPolicy(BasePolicy):
         context: DecisionContext | None = None,
     ) -> PolicyDecision:
         self._require_actions(available_actions)
+        if len(available_actions) == 1:
+            # Chỉ có một lựa chọn (ví dụ đầu phiên): không cần hỏi model, tiết kiệm quota.
+            self.last_trace = {"prompt": None, "attempts": [], "fallback_used": False, "skipped": "single action"}
+            return to_decision(available_actions[0], "only one available action")
         prompt = build_user_prompt(
             learner_state, available_actions, context, self.concept_graph, self.max_history
         )

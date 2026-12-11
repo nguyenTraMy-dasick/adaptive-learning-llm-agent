@@ -115,6 +115,13 @@ class TestLLMPolicy(unittest.TestCase):
         with self.assertRaises(LLMDecisionError):
             policy.select_action(self.state, self.actions, self.context)
 
+    def test_single_action_does_not_call_model(self):
+        model = ScriptedModel()  # không có output nào: gọi model sẽ lỗi
+        only = self.actions[:1]
+        decision = self.policy(model).select_action(self.state, only, self.context)
+        self.assertTrue(BasePolicy.validate(decision, only))
+        self.assertEqual(model.calls, [])
+
     def test_constructor_validation(self):
         with self.assertRaises(TypeError):
             LLMPolicy("not callable")

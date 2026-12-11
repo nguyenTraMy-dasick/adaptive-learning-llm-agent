@@ -252,6 +252,8 @@ def run_experiment(
                 record = run_session(policy, scaled, seed, question_bank, config, log_path)
                 record["gain_scale"] = gain_scale
                 record["policy_key"] = name
+                if name == "llm" and getattr(llm_client, "model", None):
+                    record["llm_model"] = llm_client.model
                 records.append(record)
                 if checkpoint is not None:
                     checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -347,6 +349,11 @@ def main(argv: list[str] | None = None) -> int:
     done = load_checkpoint(ckpt) if args.resume else {}
     if args.resume:
         print(f"--resume: dùng lại {len(done)} phiên đã xong trong {ckpt.name}")
+        previous = {r.get("llm_model") for r in done.values() if r.get("llm_model")}
+        current = getattr(llm_client, "model", None)
+        if current and previous and previous != {current}:
+            raise SystemExit(f"Checkpoint được chạy với model {sorted(previous)}, nhưng .env đang là {current!r}. "
+                             "Đổi lại LLM_MODEL cho khớp, hoặc chạy lại từ đầu (bỏ --resume).")
     elif ckpt.exists():
         ckpt.unlink()  # lượt chạy mới: bỏ tiến độ cũ
 

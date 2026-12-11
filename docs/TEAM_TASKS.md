@@ -121,6 +121,8 @@ Chi tiết và hướng dẫn chạy: `TEAM_MEMBER_3.md`.
 - **Question bank:** giữ 5 câu/concept, nêu là hạn chế. Đồng bộ Google Sheet theo CSV.
 - **Phase 5:** 40 scenario; ít nhất 2 người gán nhãn độc lập (không phải người viết luật rule-based), gán xong trước khi chạy LLM; chỉ số chính `acceptable_agreement`; báo cáo Cohen's kappa giữa người gán.
 - **LLM:** một model chính (thêm một model nhỏ nếu dư ngân sách); thử và đóng băng prompt trước khi chạy bộ đánh giá; temperature 0; Phase 5 chạy 3 lần mỗi scenario; `fallback_to_rule` tắt.
+- **Model (11/12):** dùng **Gemini Flash-Lite, free tier** (khoảng 500 request/ngày). Gemini Flash free tier chỉ khoảng 20 request/ngày nên không khả thi; không so sánh model thứ hai. Báo cáo ghi rõ kết quả LLM là của Flash-Lite. Phase 5 và Phase 6 có `--resume` để chạy qua nhiều ngày.
+- **Nhãn Phase 5 (11/12):** A1 và A2 đã gán đủ 40 scenario; Cohen's kappa (action) = 0,77, đồng ý 31/40. Cột `scenario_id` của `A2.csv` bị hỏng khi chỉnh trong bảng tính và đã được khôi phục theo thứ tự dòng (đối chiếu mô tả và tình huống khớp 40/40).
 - **Phase 6:** đóng băng tham số learner mô phỏng; 60 lượt, 10 seed cho random/rule, 3 seed cho LLM; Wilcoxon ghép cặp theo (learner, seed), mức ý nghĩa 0.05; phân tích độ nhạy với hệ số học × 0.5 và × 2.
 - **Kết quả:** commit các file trong `results/`; lượt chạy chính thức đặt tên riêng (ví dụ `results/phase5_final.json`). Báo cáo cuối dạng report, làm sau.
 

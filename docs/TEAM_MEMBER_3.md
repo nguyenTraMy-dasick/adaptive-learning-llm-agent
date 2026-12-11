@@ -65,8 +65,10 @@ Client (`llm_clients.py`) chịu được giới hạn của free tier:
   được thử lại tối đa 6 lần, chờ theo `Retry-After`/`retryDelay` của server hoặc tăng dần 2, 4, 8... giây.
 - Hết số lần thử thì LLMPolicy raise `PolicyUnavailableError`: engine và các runner **dừng lại**
   thay vì ghi lượt invalid, để lỗi hạ tầng không bị tính là quyết định sai của LLM.
-- Thí nghiệm học lưu từng phiên xong vào `<out>.partial.jsonl`; chạy lại cùng lệnh với `--resume`
-  để làm tiếp sau khi quota được làm mới.
+- Cả đánh giá quyết định và thí nghiệm học đều lưu tiến độ vào `<out>.partial.jsonl`; chạy lại
+  cùng lệnh với `--resume` để làm tiếp sau khi quota được làm mới. Khi chạy tiếp, nếu `LLM_MODEL`
+  khác model đã dùng thì chương trình dừng và báo lỗi.
+- Khi chỉ có một action hợp lệ, LLMPolicy chọn luôn mà không gọi API (tiết kiệm quota).
 - Tùy chọn `LLM_REASONING_EFFORT` (gửi kèm `reasoning_effort`) và `LLM_SYSTEM_AS_USER` (gộp
   system prompt vào tin nhắn user, cho model không hỗ trợ vai trò system).
 
@@ -110,7 +112,7 @@ nghiệm với người học thật (project_0, Phase 6).
 
 ## 6. Kiểm thử
 
-`python -m unittest discover -s tests` (148 test, gồm cả Task 1 và Task 2).
+`python -m unittest discover -s tests` (150 test, gồm cả Task 1 và Task 2).
 
 | File | Nội dung |
 | :--- | :--- |
