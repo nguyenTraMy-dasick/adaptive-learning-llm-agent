@@ -1,5 +1,5 @@
 ﻿scenario_id,description,situation,preferred,acceptable,notes
-scenario_id,"Phiên vừa bắt đầu, chưa có dữ liệu nào về learner.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S01,"Phiên vừa bắt đầu, chưa có dữ liệu nào về learner.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 
 Session context:
 - Focus concept: none (session start)
@@ -13,7 +13,7 @@ Recent actions (oldest first):
 
 Available actions (choose exactly one by its number):
 0. ADVANCE concept=Variables & assignment",0,,Phiên mới bắt đầu; chỉ có thể bắt đầu ở concept gốc.
-scenario_id,"Đã vững Variables, Data types, Expressions; vừa chuyển sang Functions, chưa làm câu nào.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S02,"Đã vững Variables, Data types, Expressions; vừa chuyển sang Functions, chưa làm câu nào.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -44,7 +44,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Strings
 7. ADVANCE concept=Boolean expressions
 8. ADVANCE concept=Scope",0,3,Functions mới được giới thiệu và chưa được đánh giá; bắt đầu bằng câu Easy.
-scenario_id,"Đang học Recursion: đúng câu Easy, vừa sai câu Medium. Functions còn yếu, Scope và Conditionals vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S03,"Đang học Recursion: đúng câu Easy, vừa sai câu Medium. Functions còn yếu, Scope và Conditionals vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -82,7 +82,7 @@ Available actions (choose exactly one by its number):
 7. REVIEW_PREREQUISITE concept=Scope
 8. ADVANCE concept=Strings
 9. ADVANCE concept=While loops",5,3;4,Functions là tiên quyết còn yếu; nên củng cố nó trước khi tiếp tục Recursion.
-scenario_id,"Mới vào Lists, sai ngay câu Easy đầu tiên; các tiên quyết đều vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S04,"Mới vào Lists, sai ngay câu Easy đầu tiên; các tiên quyết đều vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -118,7 +118,7 @@ Available actions (choose exactly one by its number):
 8. ADVANCE concept=Functions
 9. ADVANCE concept=Dictionaries
 10. ADVANCE concept=Tuples & unpacking",3,4,"Sau lần sai đầu ở Lists, gợi ý theo lỗi cụ thể trước khi hỏi tiếp."
-scenario_id,"Strings: đúng 2 câu Easy và 1 câu Medium, vừa sai câu Medium thứ hai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S05,"Strings: đúng 2 câu Easy và 1 câu Medium, vừa sai câu Medium thứ hai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -149,7 +149,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Boolean expressions
 6. ADVANCE concept=Functions
 7. ADVANCE concept=For loops & range",1,2,Người học vừa sai câu Medium; gợi ý tập trung vào lỗi trước khi tăng độ khó.
-scenario_id,"Conditionals: đúng cả 3 câu đã làm (2 Easy, 1 Medium).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S06,"Conditionals: đúng cả 3 câu đã làm (2 Easy, 1 Medium).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -181,7 +181,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Functions
 7. ADVANCE concept=While loops",0,1,Ba câu đầu đều đúng và mastery gần ngưỡng; thêm một câu Medium để xác nhận.
-scenario_id,"Boolean expressions: đúng 4 câu liên tiếp, câu cuối là câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S07,"Boolean expressions: đúng 4 câu liên tiếp, câu cuối là câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -212,7 +212,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Functions
 6. ADVANCE concept=Conditionals
 7. ADVANCE concept=While loops",6,0,Boolean expressions đã đạt mastery cao sau chuỗi đúng; chuyển sang concept kế tiếp phù hợp.
-scenario_id,"Scope: sai câu đầu, đúng câu thứ hai, rồi lại sai một câu cùng chủ đề local/global.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S08,"Scope: sai câu đầu, đúng câu thứ hai, rồi lại sai một câu cùng chủ đề local/global.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -244,7 +244,7 @@ Available actions (choose exactly one by its number):
 4. REVIEW_PREREQUISITE concept=Functions
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Boolean expressions",3,2,Lỗi về local/global lặp lại; giải thích lại Scope có thể xử lý hiểu nhầm nền tảng.
-scenario_id,"While loops: đã làm hết 5 câu, đúng 3 sai 2, câu cuối (Hard) sai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S09,"While loops: đã làm hết 5 câu, đúng 3 sai 2, câu cuối (Hard) sai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -276,7 +276,7 @@ Available actions (choose exactly one by its number):
 4. ADVANCE concept=Strings
 5. ADVANCE concept=Functions
 6. ADVANCE concept=Conditionals",0,1,Đã hết câu hỏi và vừa sai câu Hard; dùng hint nhắm vào lỗi gần nhất trước.
-scenario_id,Dictionaries: sai câu Easy đầu tiên; bước ngay trước là EXPLAIN Dictionaries.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S10,Dictionaries: sai câu Easy đầu tiên; bước ngay trước là EXPLAIN Dictionaries.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -311,7 +311,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=Tuples & unpacking",3,0,Vừa sai câu đầu sau EXPLAIN; thử hint cụ thể trước khi tiếp tục luyện.
-scenario_id,"For loops: sai câu Easy đầu, sau đó đúng 2 câu liên tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S11,"For loops: sai câu Easy đầu, sau đó đúng 2 câu liên tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -344,7 +344,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=Lists",0,1,"Sau hai câu đúng liên tiếp, câu Medium là bước tăng thử thách vừa phải."
-scenario_id,"Recursion sai 2 câu nên quay lại ôn Functions; sau 3 câu đúng, Functions đã khá vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S12,"Recursion sai 2 câu nên quay lại ôn Functions; sau 3 câu đúng, Functions đã khá vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -383,7 +383,7 @@ Available actions (choose exactly one by its number):
 7. ADVANCE concept=While loops
 8. ADVANCE concept=Scope
 9. ADVANCE concept=Recursion",9,0,Functions đã được ôn và mastery gần ngưỡng; quay lại Recursion đang dang dở.
-scenario_id,"Mới vào Data types, sai câu Easy đầu tiên; Variables đã vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S13,"Mới vào Data types, sai câu Easy đầu tiên; Variables đã vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.00
 
@@ -411,7 +411,7 @@ Available actions (choose exactly one by its number):
 4. EXPLAIN concept=Data types
 5. REVIEW_PREREQUISITE concept=Variables & assignment
 6. ADVANCE concept=Expressions & operators",3,4,"Sau một câu sai đầu tiên, gợi ý về lỗi trước khi lặp lại câu hỏi."
-scenario_id,"Mới vào Data types, sai câu Easy đầu tiên; Variables cũng mới đúng 1/2 câu.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S14,"Mới vào Data types, sai câu Easy đầu tiên; Variables cũng mới đúng 1/2 câu.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.24
 - Data types: 0.00
 
@@ -440,7 +440,7 @@ Available actions (choose exactly one by its number):
 4. EXPLAIN concept=Data types
 5. REVIEW_PREREQUISITE concept=Variables & assignment
 6. ADVANCE concept=Expressions & operators",5,4,Variables là tiên quyết đang yếu; nên xử lý nền tảng trước Data types.
-scenario_id,"Expressions: đúng và sai xen kẽ qua 4 câu (đúng, sai, đúng, sai).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S15,"Expressions: đúng và sai xen kẽ qua 4 câu (đúng, sai, đúng, sai).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.33
@@ -471,7 +471,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions",1,2,Đúng sai xen kẽ và mastery thấp; gợi ý remediation phù hợp hơn câu Hard tiếp theo.
-scenario_id,"Strings: sai câu Medium, nhận HINT, rồi sai tiếp câu Medium kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S16,"Strings: sai câu Medium, nhận HINT, rồi sai tiếp câu Medium kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -504,7 +504,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=For loops & range",3,0,Hint vừa được thử nhưng câu tiếp theo vẫn sai; chuyển sang giải thích concept.
-scenario_id,"Strings: sai câu Medium, nhận HINT, rồi đúng câu Medium kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S17,"Strings: sai câu Medium, nhận HINT, rồi đúng câu Medium kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -536,7 +536,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=For loops & range",0,3,"Sau hint, người học đã trả lời đúng; tiếp tục bằng câu Easy để củng cố."
-scenario_id,"Lists: đúng 4 câu liên tiếp, chỉ còn câu Hard chưa làm.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S18,"Lists: đúng 4 câu liên tiếp, chỉ còn câu Hard chưa làm.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -570,7 +570,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Functions
 7. ADVANCE concept=Dictionaries
 8. ADVANCE concept=Tuples & unpacking",7,0,Lists đã mastery cao; có thể chuyển sang Dictionaries theo quan hệ tiên quyết.
-scenario_id,Chuyển sang Tuples khi Lists mới đúng 3/3 câu; sai câu Easy đầu tiên của Tuples.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S19,Chuyển sang Tuples khi Lists mới đúng 3/3 câu; sai câu Easy đầu tiên của Tuples.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -605,7 +605,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=Dictionaries",3,5,"Tuples vừa sai câu đầu; hint có thể xử lý lỗi cụ thể, còn Lists là lựa chọn ôn nếu cần."
-scenario_id,"Dictionaries: đúng câu Easy, sai câu Medium; Lists còn chưa vững (đúng 3, sai 1).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S20,"Dictionaries: đúng câu Easy, sai câu Medium; Lists còn chưa vững (đúng 3, sai 1).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -641,7 +641,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=Tuples & unpacking",5,3,"Lists là tiên quyết còn yếu, có thể gây khó cho Dictionaries."
-scenario_id,"While loops: đúng 4 câu liên tiếp, chỉ còn câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S21,"While loops: đúng 4 câu liên tiếp, chỉ còn câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -673,7 +673,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Functions
 7. ADVANCE concept=Conditionals",7,0,While loops đã mastery cao; có thể chuyển sang Conditionals thay vì hỏi câu Hard cuối.
-scenario_id,"Mới vào While loops, sai câu Easy đầu; Boolean expressions mới đúng 1/2 câu.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S22,"Mới vào While loops, sai câu Easy đầu; Boolean expressions mới đúng 1/2 câu.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -708,7 +708,7 @@ Available actions (choose exactly one by its number):
 7. ADVANCE concept=Strings
 8. ADVANCE concept=Functions
 9. ADVANCE concept=Conditionals",6,3,Boolean expressions là tiên quyết còn yếu; ôn nó trước khi tiếp tục While loops.
-scenario_id,"Conditionals: sai cả 2 câu Easy, đã hết câu Easy.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S23,"Conditionals: sai cả 2 câu Easy, đã hết câu Easy.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -741,7 +741,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Functions
 7. ADVANCE concept=While loops",3,2,Hai câu Easy đều sai và đã hết câu Easy; cần củng cố khái niệm trước câu khó hơn.
-scenario_id,"Conditionals: sai câu Easy, được EXPLAIN, rồi sai tiếp câu Easy còn lại.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S24,"Conditionals: sai câu Easy, được EXPLAIN, rồi sai tiếp câu Easy còn lại.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -774,7 +774,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Strings
 6. ADVANCE concept=Functions
 7. ADVANCE concept=While loops",2,0,EXPLAIN vừa không ngăn được lần sai tiếp theo; thử hint cụ thể rồi mới tăng độ khó.
-scenario_id,"Functions: đúng câu Easy đầu, sau đó sai liên tiếp 2 câu, cả hai đều về giá trị trả về (return).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S25,"Functions: đúng câu Easy đầu, sau đó sai liên tiếp 2 câu, cả hai đều về giá trị trả về (return).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -807,7 +807,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Strings
 7. ADVANCE concept=Boolean expressions
 8. ADVANCE concept=Scope",3,2,"Hai lỗi liên tiếp về return cho thấy cần làm rõ concept, không nên tăng độ khó ngay."
-scenario_id,Functions: đúng 1 câu Easy và 1 câu Medium.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S26,Functions: đúng 1 câu Easy và 1 câu Medium.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -840,7 +840,7 @@ Available actions (choose exactly one by its number):
 7. ADVANCE concept=Strings
 8. ADVANCE concept=Boolean expressions
 9. ADVANCE concept=Scope",1,2,Hai câu đúng và mastery trung bình; tiếp tục Medium để xác nhận trước Hard.
-scenario_id,Mới vào Scope khi Functions mới đúng 1/2 câu; sai câu Easy đầu của Scope.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S27,Mới vào Scope khi Functions mới đúng 1/2 câu; sai câu Easy đầu của Scope.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -873,7 +873,7 @@ Available actions (choose exactly one by its number):
 5. REVIEW_PREREQUISITE concept=Functions
 6. ADVANCE concept=Strings
 7. ADVANCE concept=Boolean expressions",5,3;4,Functions là tiên quyết yếu và lỗi Scope có liên quan tới hàm.
-scenario_id,"Mọi tiên quyết của Recursion đã vững; vừa chuyển sang Recursion, chưa làm câu nào.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S28,"Mọi tiên quyết của Recursion đã vững; vừa chuyển sang Recursion, chưa làm câu nào.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -908,7 +908,7 @@ Available actions (choose exactly one by its number):
 6. REVIEW_PREREQUISITE concept=Scope
 7. ADVANCE concept=Strings
 8. ADVANCE concept=While loops",0,3,Recursion mới được giới thiệu với các tiên quyết vững; nên đánh giá bằng câu Easy.
-scenario_id,Recursion: đúng 1 câu Easy và 1 câu Medium.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S29,Recursion: đúng 1 câu Easy và 1 câu Medium.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -945,7 +945,7 @@ Available actions (choose exactly one by its number):
 7. REVIEW_PREREQUISITE concept=Scope
 8. ADVANCE concept=Strings
 9. ADVANCE concept=While loops",1,2,Hai câu đúng; thêm một câu Medium để xác nhận trước khi chuyển sang Hard.
-scenario_id,"Recursion: đúng 3 câu (Easy, Easy, Medium), vừa sai câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S30,"Recursion: đúng 3 câu (Easy, Easy, Medium), vừa sai câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -980,7 +980,7 @@ Available actions (choose exactly one by its number):
 5. REVIEW_PREREQUISITE concept=Scope
 6. ADVANCE concept=Strings
 7. ADVANCE concept=While loops",1,2,Vừa sai câu Hard sau các câu trước đúng; hint nhắm vào lỗi gần nhất.
-scenario_id,"Recursion: đã làm hết 5 câu, chỉ đúng 2; câu cuối sai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S31,"Recursion: đã làm hết 5 câu, chỉ đúng 2; câu cuối sai.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1016,7 +1016,7 @@ Available actions (choose exactly one by its number):
 4. REVIEW_PREREQUISITE concept=Scope
 5. ADVANCE concept=Strings
 6. ADVANCE concept=While loops",1,0,Đã hết câu và kết quả tổng thể còn yếu; giải thích lại concept toàn diện hơn.
-scenario_id,Phiên dài: đã vững hầu hết concept trước đó; Dictionaries vừa đúng 4 câu liên tiếp.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S32,Phiên dài: đã vững hầu hết concept trước đó; Dictionaries vừa đúng 4 câu liên tiếp.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1053,7 +1053,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Conditionals
 7. ADVANCE concept=While loops
 8. ADVANCE concept=Tuples & unpacking",8,0,Dictionaries đạt mastery cao và Lists đã vững; chuyển sang Tuples là hợp lý.
-scenario_id,Dictionaries: đúng 2 câu Easy.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S33,Dictionaries: đúng 2 câu Easy.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1087,7 +1087,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Boolean expressions
 6. ADVANCE concept=Functions
 7. ADVANCE concept=Tuples & unpacking",0,1,Hai câu Easy đúng; bước tiếp theo phù hợp là Medium.
-scenario_id,"Tuples: đúng 2 câu Easy, vừa sai câu Medium; Lists đã vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S34,"Tuples: đúng 2 câu Easy, vừa sai câu Medium; Lists đã vững.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1121,7 +1121,7 @@ Available actions (choose exactly one by its number):
 5. ADVANCE concept=Boolean expressions
 6. ADVANCE concept=Functions
 7. ADVANCE concept=Dictionaries",2,3,Vừa sai câu Medium sau hai câu Easy đúng; hint theo lỗi unpacking là phù hợp.
-scenario_id,"For loops: sai cả 2 câu Easy, cả hai đều là lỗi về cách range sinh giá trị.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S35,"For loops: sai cả 2 câu Easy, cả hai đều là lỗi về cách range sinh giá trị.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1155,7 +1155,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Boolean expressions
 7. ADVANCE concept=Functions
 8. ADVANCE concept=Lists",3,2,Hai câu Easy cùng sai do hiểu range; cần làm rõ quy tắc trước khi tăng độ khó.
-scenario_id,Expressions sai 2 câu nên quay lại ôn Data types; vừa đúng câu Hard còn lại của Data types.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S36,Expressions sai 2 câu nên quay lại ôn Data types; vừa đúng câu Hard còn lại của Data types.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.68
 - Expressions & operators: 0.00
@@ -1186,7 +1186,7 @@ Available actions (choose exactly one by its number):
 4. ADVANCE concept=Strings
 5. ADVANCE concept=Boolean expressions
 6. ADVANCE concept=Functions",3,0,Data types vừa được trả lời đúng ở Hard và đã hết câu; quay lại Expressions đang yếu.
-scenario_id,"Boolean expressions: đúng, sai, rồi đúng (Easy, Easy, Medium).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S37,"Boolean expressions: đúng, sai, rồi đúng (Easy, Easy, Medium).","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87
@@ -1218,7 +1218,7 @@ Available actions (choose exactly one by its number):
 6. ADVANCE concept=Functions
 7. ADVANCE concept=Conditionals
 8. ADVANCE concept=While loops",0,2,"Sau đáp án đúng gần nhất và mastery còn trung bình, tiếp tục Medium để lấy thêm bằng chứng."
-scenario_id,"Variables: đúng 3 câu liên tiếp, vừa sai câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S38,"Variables: đúng 3 câu liên tiếp, vừa sai câu Hard.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.47
 
 Session context:
@@ -1242,7 +1242,7 @@ Available actions (choose exactly one by its number):
 1. HINT concept=Variables & assignment
 2. EXPLAIN concept=Variables & assignment
 3. ADVANCE concept=Data types",1,0,Vừa sai câu Hard; gợi ý nhắm vào lỗi tracing trước khi tiếp tục ở Medium.
-scenario_id,Chuyển sang Strings khi Expressions mới làm 1 câu (đúng); vừa đúng câu Easy đầu của Strings.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S39,Chuyển sang Strings khi Expressions mới làm 1 câu (đúng); vừa đúng câu Easy đầu của Strings.,"Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.40
@@ -1275,7 +1275,7 @@ Available actions (choose exactly one by its number):
 7. ADVANCE concept=Boolean expressions
 8. ADVANCE concept=Functions
 9. ADVANCE concept=For loops & range",6,4,Expressions là tiên quyết còn yếu dù câu Strings vừa đúng; nên củng cố nền tảng.
-scenario_id,"Scope: sai câu Easy, nhận HINT, rồi đúng câu Easy kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
+S40,"Scope: sai câu Easy, nhận HINT, rồi đúng câu Easy kế tiếp.","Learner mastery estimates (0 = not mastered, 1 = fully mastered):
 - Variables & assignment: 0.87
 - Data types: 0.87
 - Expressions & operators: 0.87

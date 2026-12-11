@@ -32,6 +32,18 @@
           ],
           "acceptable_actions": [],
           "notes": "Chỉ có một hành động khả dụng khi phiên bắt đầu."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Phiên mới bắt đầu; chỉ có thể bắt đầu ở concept gốc."
         }
       ]
     },
@@ -103,6 +115,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Concept mới, bắt đầu bằng câu Easy để xác định mức độ."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Functions",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Functions mới được giới thiệu và chưa được đánh giá; bắt đầu bằng câu Easy."
         }
       ]
     },
@@ -209,6 +239,29 @@
             }
           ],
           "notes": "Vừa sai câu Medium; gợi ý vào lỗi Recursion, đồng thời Functions là tiên quyết yếu."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            },
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Functions là tiên quyết còn yếu; nên củng cố nó trước khi tiếp tục Recursion."
         }
       ]
     },
@@ -302,6 +355,24 @@
             }
           ],
           "notes": "Sai câu Easy đầu tiên; cần hỗ trợ hoặc luyện lại ở mức phù hợp."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sau lần sai đầu ở Lists, gợi ý theo lỗi cụ thể trước khi hỏi tiếp."
         }
       ]
     },
@@ -380,6 +451,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Mastery còn thấp và vừa sai Medium; giải thích lỗi trước khi tăng độ khó."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "notes": "Người học vừa sai câu Medium; gợi ý tập trung vào lỗi trước khi tăng độ khó."
         }
       ]
     },
@@ -461,6 +550,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đã đúng ba câu và mastery khá; tiếp tục Medium trước khi tăng độ khó."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Conditionals",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Conditionals",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Ba câu đầu đều đúng và mastery gần ngưỡng; thêm một câu Medium để xác nhận."
         }
       ]
     },
@@ -537,6 +644,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đã đúng liên tiếp kể cả Hard; lựa chọn khả dụng tiếp theo là Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Boolean expressions",
+              "difficulty": "Medium"
+            }
+          ],
+          "notes": "Boolean expressions đã đạt mastery cao sau chuỗi đúng; chuyển sang concept kế tiếp phù hợp."
         }
       ]
     },
@@ -627,6 +752,24 @@
             }
           ],
           "notes": "Lỗi Scope lặp lại; đưa hỗ trợ tập trung vào concept hiện tại."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "notes": "Lỗi về local/global lặp lại; giải thích lại Scope có thể xử lý hiểu nhầm nền tảng."
         }
       ]
     },
@@ -719,6 +862,24 @@
             }
           ],
           "notes": "Đã hết câu hỏi; sau khi sai Hard cần gợi ý hoặc giải thích."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "notes": "Đã hết câu hỏi và vừa sai câu Hard; dùng hint nhắm vào lỗi gần nhất trước."
         }
       ]
     },
@@ -818,6 +979,24 @@
             }
           ],
           "notes": "Vừa giải thích nhưng vẫn sai; thử gợi ý cụ thể rồi luyện Easy."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Dictionaries",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Vừa sai câu đầu sau EXPLAIN; thử hint cụ thể trước khi tiếp tục luyện."
         }
       ]
     },
@@ -901,6 +1080,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Sau một lỗi đã trả lời đúng hai câu; tiếp tục ở mức Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "For loops & range",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "For loops & range",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Sau hai câu đúng liên tiếp, câu Medium là bước tăng thử thách vừa phải."
         }
       ]
     },
@@ -1004,6 +1201,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Functions đã vững sau ôn tập; quay lại concept Recursion còn yếu."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Functions đã được ôn và mastery gần ngưỡng; quay lại Recursion đang dang dở."
         }
       ]
     },
@@ -1070,6 +1285,24 @@
             }
           ],
           "notes": "Sai câu Easy đầu; gợi ý về lỗi kiểu dữ liệu trước khi hỏi tiếp."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sau một câu sai đầu tiên, gợi ý về lỗi trước khi lặp lại câu hỏi."
         }
       ]
     },
@@ -1133,6 +1366,24 @@
             }
           ],
           "notes": "Data types và tiên quyết Variables đều yếu; củng cố tiên quyết trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "notes": "Variables là tiên quyết đang yếu; nên xử lý nền tảng trước Data types."
         }
       ]
     },
@@ -1212,6 +1463,24 @@
             }
           ],
           "notes": "Expressions mastery thấp, hai lỗi gần nhất; hỗ trợ trước khi tiếp tục."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "notes": "Đúng sai xen kẽ và mastery thấp; gợi ý remediation phù hợp hơn câu Hard tiếp theo."
         }
       ]
     },
@@ -1296,6 +1565,24 @@
             }
           ],
           "notes": "Đã sai lại sau HINT; giải thích concept rồi quay về Easy."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Strings",
+              "difficulty": "Easy"
+            }
+          ],
+          "notes": "Hint vừa được thử nhưng câu tiếp theo vẫn sai; chuyển sang giải thích concept."
         }
       ]
     },
@@ -1373,6 +1660,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đã tiến bộ sau HINT; củng cố bằng câu Easy trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Strings",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sau hint, người học đã trả lời đúng; tiếp tục bằng câu Easy để củng cố."
         }
       ]
     },
@@ -1461,6 +1766,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Mastery cao và chỉ còn câu Hard chưa làm."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Dictionaries",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Lists",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Lists đã mastery cao; có thể chuyển sang Dictionaries theo quan hệ tiên quyết."
         }
       ]
     },
@@ -1559,6 +1882,24 @@
             }
           ],
           "notes": "Sai câu Easy đầu của Tuples; đưa gợi ý trước khi hỏi lại."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "notes": "Tuples vừa sai câu đầu; hint có thể xử lý lỗi cụ thể, còn Lists là lựa chọn ôn nếu cần."
         }
       ]
     },
@@ -1660,6 +2001,24 @@
             }
           ],
           "notes": "Lists là tiên quyết yếu và lỗi gần đây liên quan đến Lists; ôn nền trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Lists",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Dictionaries",
+              "difficulty": null
+            }
+          ],
+          "notes": "Lists là tiên quyết còn yếu, có thể gây khó cho Dictionaries."
         }
       ]
     },
@@ -1742,6 +2101,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đúng bốn câu liên tiếp, mastery cao, chỉ còn Hard."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "While loops",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "While loops đã mastery cao; có thể chuyển sang Conditionals thay vì hỏi câu Hard cuối."
         }
       ]
     },
@@ -1828,6 +2205,24 @@
             }
           ],
           "notes": "Sai câu đầu của While loops và Boolean là tiên quyết yếu."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Boolean expressions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "While loops",
+              "difficulty": null
+            }
+          ],
+          "notes": "Boolean expressions là tiên quyết còn yếu; ôn nó trước khi tiếp tục While loops."
         }
       ]
     },
@@ -1917,6 +2312,24 @@
             }
           ],
           "notes": "Sai cả hai câu Easy; cần hỗ trợ trước khi chuyển sang độ khó cao hơn."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "notes": "Hai câu Easy đều sai và đã hết câu Easy; cần củng cố khái niệm trước câu khó hơn."
         }
       ]
     },
@@ -2000,6 +2413,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đã giải thích nhưng vẫn sai; đổi sang HINT trước câu tiếp theo."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Conditionals",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Conditionals",
+              "difficulty": "Medium"
+            }
+          ],
+          "notes": "EXPLAIN vừa không ngăn được lần sai tiếp theo; thử hint cụ thể rồi mới tăng độ khó."
         }
       ]
     },
@@ -2084,6 +2515,24 @@
             }
           ],
           "notes": "Hai lỗi liên tiếp về return và mastery rất thấp; hỗ trợ tập trung."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Hai lỗi liên tiếp về return cho thấy cần làm rõ concept, không nên tăng độ khó ngay."
         }
       ]
     },
@@ -2158,6 +2607,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đúng Easy và Medium; tiếp tục Medium để củng cố trước Hard."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Functions",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Functions",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Hai câu đúng và mastery trung bình; tiếp tục Medium để xác nhận trước Hard."
         }
       ]
     },
@@ -2244,6 +2711,29 @@
             }
           ],
           "notes": "Scope mới và Functions là tiên quyết yếu; ôn Functions trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Functions",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Scope",
+              "difficulty": null
+            },
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Scope",
+              "difficulty": null
+            }
+          ],
+          "notes": "Functions là tiên quyết yếu và lỗi Scope có liên quan tới hàm."
         }
       ]
     },
@@ -2339,6 +2829,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Recursion mới bắt đầu, các tiên quyết đều vững; đánh giá bằng Easy."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Recursion",
+              "difficulty": "Easy"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Recursion mới được giới thiệu với các tiên quyết vững; nên đánh giá bằng câu Easy."
         }
       ]
     },
@@ -2437,6 +2945,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đã đúng Easy và Medium; tiếp tục Medium để củng cố."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Recursion",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Recursion",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Hai câu đúng; thêm một câu Medium để xác nhận trước khi chuyển sang Hard."
         }
       ]
     },
@@ -2545,6 +3071,24 @@
             }
           ],
           "notes": "Vừa sai Hard và có mastery trung bình; gợi ý trước khi luyện tiếp."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Vừa sai câu Hard sau các câu trước đúng; hint nhắm vào lỗi gần nhất."
         }
       ]
     },
@@ -2656,6 +3200,24 @@
             }
           ],
           "notes": "Mastery thấp, nhiều lỗi và đã hết câu; giải thích lại concept."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Recursion",
+              "difficulty": null
+            }
+          ],
+          "notes": "Đã hết câu và kết quả tổng thể còn yếu; giải thích lại concept toàn diện hơn."
         }
       ]
     },
@@ -2762,6 +3324,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đúng bốn câu liên tiếp, mastery cao; chỉ còn Hard."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Dictionaries đạt mastery cao và Lists đã vững; chuyển sang Tuples là hợp lý."
         }
       ]
     },
@@ -2854,6 +3434,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Đúng hai Easy; chuyển lên Medium để đánh giá tiếp."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Dictionaries",
+              "difficulty": "Hard"
+            }
+          ],
+          "notes": "Hai câu Easy đúng; bước tiếp theo phù hợp là Medium."
         }
       ]
     },
@@ -2955,6 +3553,24 @@
             }
           ],
           "notes": "Vừa sai Medium sau hai câu Easy đúng; gợi ý rồi luyện lại Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Tuples & unpacking",
+              "difficulty": null
+            }
+          ],
+          "notes": "Vừa sai câu Medium sau hai câu Easy đúng; hint theo lỗi unpacking là phù hợp."
         }
       ]
     },
@@ -3044,6 +3660,24 @@
             }
           ],
           "notes": "Sai hai câu Easy cùng lỗi range; giải thích trước khi tiếp tục."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "For loops & range",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "For loops & range",
+              "difficulty": null
+            }
+          ],
+          "notes": "Hai câu Easy cùng sai do hiểu range; cần làm rõ quy tắc trước khi tăng độ khó."
         }
       ]
     },
@@ -3117,6 +3751,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Data types vừa được củng cố; quay lại Expressions đang rất yếu."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ADVANCE",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Data types",
+              "difficulty": null
+            }
+          ],
+          "notes": "Data types vừa được trả lời đúng ở Hard và đã hết câu; quay lại Expressions đang yếu."
         }
       ]
     },
@@ -3194,6 +3846,24 @@
           ],
           "acceptable_actions": [],
           "notes": "Sau một lỗi đã trả lời đúng; tiếp tục ở Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Boolean expressions",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Boolean expressions",
+              "difficulty": null
+            }
+          ],
+          "notes": "Sau đáp án đúng gần nhất và mastery còn trung bình, tiếp tục Medium để lấy thêm bằng chứng."
         }
       ]
     },
@@ -3255,6 +3925,24 @@
             }
           ],
           "notes": "Vừa sai Hard ở mastery trung bình; gợi ý lỗi truy vết nhiều bước."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "HINT",
+              "concept": "Variables & assignment",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Variables & assignment",
+              "difficulty": "Medium"
+            }
+          ],
+          "notes": "Vừa sai câu Hard; gợi ý nhắm vào lỗi tracing trước khi tiếp tục ở Medium."
         }
       ]
     },
@@ -3331,6 +4019,24 @@
             }
           ],
           "notes": "Expressions là tiên quyết yếu; cân nhắc ôn nền trước câu Strings tiếp."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "REVIEW_PREREQUISITE",
+              "concept": "Expressions & operators",
+              "difficulty": null
+            }
+          ],
+          "acceptable_actions": [
+            {
+              "action_type": "EXPLAIN",
+              "concept": "Strings",
+              "difficulty": null
+            }
+          ],
+          "notes": "Expressions là tiên quyết còn yếu dù câu Strings vừa đúng; nên củng cố nền tảng."
         }
       ]
     },
@@ -3413,8 +4119,20 @@
           ],
           "acceptable_actions": [],
           "notes": "Sau HINT đã trả lời đúng Easy; tăng dần lên Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred_actions": [
+            {
+              "action_type": "ASK",
+              "concept": "Scope",
+              "difficulty": "Medium"
+            }
+          ],
+          "acceptable_actions": [],
+          "notes": "Sau hint, câu Easy đã đúng; tiến lên Medium là bước tiếp theo vừa sức."
         }
       ]
     }
   ]
-}\n
+}

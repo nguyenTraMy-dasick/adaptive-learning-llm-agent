@@ -147,7 +147,10 @@ class TestAnnotationTool(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.scenarios = self.tmp / "scenarios.json"
-        shutil.copy(PROJECT_ROOT / "evaluation" / "decision_scenarios.json", self.scenarios)
+        data = json.loads((PROJECT_ROOT / "evaluation" / "decision_scenarios.json").read_text(encoding="utf-8"))
+        for sc in data["scenarios"]:  # bản sao không nhãn, độc lập với nhãn thật của nhóm
+            sc["expert_labels"] = []
+        self.scenarios.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
