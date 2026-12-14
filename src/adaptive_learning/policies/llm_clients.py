@@ -180,9 +180,9 @@ class OpenAICompatibleClient:
         self._last_request = self._clock()
 
     def __call__(self, messages: Sequence[Mapping[str, str]]) -> str:
-        request = self.build_request(messages)
         last_error: LLMClientError | None = None
         for attempt in range(self.max_attempts):
+            request = self.build_request(messages)
             self._pace()
             self.calls += 1
             try:
