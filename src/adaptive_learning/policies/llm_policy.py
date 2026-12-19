@@ -45,6 +45,32 @@ the learner's mastery estimates, recent mistakes and recent actions.
 Reply with a single JSON object and nothing else:
 {"action_index": <number of the chosen action>, "rationale": "<one or two sentences>"}"""
 
+# Biến thể prompt dùng cho thí nghiệm khám phá sau feedback 2 (KHÔNG thay prompt chính).
+# Kiểm tra giả thuyết: LLM kém ở Phase 6 vì prompt chưa nhấn mạnh mục tiêu dài hạn (phủ hết
+# curriculum trong ngân sách lượt) và vai trò của tiên quyết. Vẫn không đưa ngưỡng của rule-based.
+COVERAGE_ADDENDUM = """
+
+Long-term objective (important):
+- The session has a limited budget of steps. Mastery is measured over ALL concepts in the curriculum,
+  so time spent on one concept is time not spent on the others. Avoid spending many consecutive steps
+  on a concept the learner already handles reasonably well; move on with ADVANCE once there is enough evidence.
+- Hints and explanations help with a specific difficulty; they are not a substitute for practice questions
+  and they do not by themselves produce evidence of mastery.
+- When the learner struggles on the focus concept and one of its prerequisites has a low mastery estimate,
+  consider REVIEW_PREREQUISITE before more help on the focus concept.
+- Increase question difficulty gradually; one correct answer at a lower level is not enough evidence to jump to Hard."""
+
+PROMPT_VARIANTS = ("base", "coverage")
+
+
+def system_prompt_for(variant: str = "base") -> str:
+    """System prompt theo biến thể. "base" là prompt của mọi kết quả chính trong báo cáo."""
+    if variant == "base":
+        return SYSTEM_PROMPT
+    if variant == "coverage":
+        return SYSTEM_PROMPT.replace("\n\nReply with a single JSON", COVERAGE_ADDENDUM + "\n\nReply with a single JSON", 1)
+    raise ValueError(f"Unknown prompt variant {variant!r}; choose from {', '.join(PROMPT_VARIANTS)}")
+
 
 class LLMDecisionError(RuntimeError):
     """LLM không trả về action hợp lệ sau mọi lần thử và không có fallback."""
@@ -60,8 +86,13 @@ def build_user_prompt(
     context: DecisionContext | None = None,
     concept_graph: Any = None,
     max_history: int = 5,
+    session_budget: int | None = None,
 ) -> str:
-    """Tạo nội dung user prompt; tách riêng để test và để đưa vào báo cáo."""
+    """Tạo nội dung user prompt; tách riêng để test và để đưa vào báo cáo.
+
+    `session_budget` (chỉ dùng ở biến thể prompt "coverage"): thêm dòng ngân sách lượt còn lại.
+    Để None thì prompt giống hệt prompt chính.
+    """
     context = context or DecisionContext()
     lines: list[str] = []
 
@@ -86,6 +117,8 @@ def build_user_prompt(
     lines.append("Session context:")
     lines.append(f"- Focus concept: {context.focus_concept or 'none (session start)'}")
     lines.append(f"- Steps taken so far: {context.step}")
+    if session_budget is not None:
+        lines.append(f"- Session budget: {session_budget} steps ({max(session_budget - context.step, 0)} remaining)")
     if context.last_action is not None:
         la = context.last_action
         detail = " ".join(x for x in (la.concept, la.difficulty) if x)
@@ -164,7 +197,9 @@ class LLMPolicy(BasePolicy):
         max_retries: int = 2,
         fallback_policy: BasePolicy | None = None,
         max_history: int = 5,
-        system_prompt: str = SYSTEM_PROMPT,
+        system_prompt: str | None = None,
+        prompt_variant: str = "base",
+        session_budget: int | None = None,
     ) -> None:
         """
         Args:
@@ -174,6 +209,9 @@ class LLMPolicy(BasePolicy):
             max_retries: số lần hỏi lại khi output không hợp lệ (tổng số lần gọi = 1 + max_retries).
             fallback_policy: policy dùng khi LLM vẫn lỗi; None thì raise LLMDecisionError.
             max_history: số mục recent_errors / recent_actions đưa vào prompt.
+            system_prompt: ghi đè hoàn toàn system prompt (None = theo prompt_variant).
+            prompt_variant: "base" (prompt chính) hoặc "coverage" (thí nghiệm khám phá, xem COVERAGE_ADDENDUM).
+            session_budget: tổng số lượt của phiên; chỉ đưa vào prompt ở biến thể "coverage".
         """
         if not callable(model_client):
             raise TypeError("model_client must be callable: (messages) -> str")
@@ -184,7 +222,9 @@ class LLMPolicy(BasePolicy):
         self.max_retries = max_retries
         self.fallback_policy = fallback_policy
         self.max_history = max_history
-        self.system_prompt = system_prompt
+        self.prompt_variant = prompt_variant
+        self.system_prompt = system_prompt if system_prompt is not None else system_prompt_for(prompt_variant)
+        self.session_budget = session_budget if prompt_variant == "coverage" else None
         self.last_trace: dict[str, Any] = {}
 
     def select_action(
@@ -199,7 +239,8 @@ class LLMPolicy(BasePolicy):
             self.last_trace = {"prompt": None, "attempts": [], "fallback_used": False, "skipped": "single action"}
             return to_decision(available_actions[0], "only one available action")
         prompt = build_user_prompt(
-            learner_state, available_actions, context, self.concept_graph, self.max_history
+            learner_state, available_actions, context, self.concept_graph, self.max_history,
+            session_budget=self.session_budget,
         )
         messages: list[dict[str, str]] = [
             {"role": "system", "content": self.system_prompt},

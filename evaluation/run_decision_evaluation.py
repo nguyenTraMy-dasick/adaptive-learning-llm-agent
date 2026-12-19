@@ -8,6 +8,9 @@ Ví dụ:
     python evaluation/run_decision_evaluation.py
     python evaluation/run_decision_evaluation.py --policies random,rule --random-repeats 50
     python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 3   # cần .env
+    # thí nghiệm khám phá sau feedback 2 (prompt nhấn mạnh mục tiêu dài hạn), ghi ra file riêng:
+    python evaluation/run_decision_evaluation.py --policies random,rule,llm --llm-repeats 1 \
+        --prompt-variant coverage --out results/decision_eval_prompt_coverage.json
 
 Kết quả ghi ra results/decision_eval.json (từng quyết định + tổng hợp) và in bảng tóm tắt.
 Không cần StudentModel / ActionExecutor (Thành viên 2).
@@ -41,6 +44,7 @@ from adaptive_learning.policies import (  # noqa: E402
     RuleBasedPolicy,
 )
 from adaptive_learning.policies.llm_clients import OpenAICompatibleClient, load_env_file  # noqa: E402
+from adaptive_learning.policies.llm_policy import PROMPT_VARIANTS  # noqa: E402
 from adaptive_learning.question_bank import QuestionBank  # noqa: E402
 from adaptive_learning.schemas import LearnerState  # noqa: E402
 from metrics import (  # noqa: E402
@@ -110,6 +114,7 @@ def evaluate_policy(
         }
         if model:
             record["llm_model"] = model
+            record["prompt_variant"] = getattr(policy, "prompt_variant", "base")
         records.append(record)
         if checkpoint is not None:
             checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -133,7 +138,8 @@ def load_checkpoint(path: Path) -> dict[tuple[str, int, str], dict[str, Any]]:
     return done
 
 
-def build_policies(names: list[str], question_bank: QuestionBank, llm_client: Any = None) -> dict[str, BasePolicy]:
+def build_policies(names: list[str], question_bank: QuestionBank, llm_client: Any = None,
+                   prompt_variant: str = "base") -> dict[str, BasePolicy]:
     """Policy tất định (rule, llm). Random được tạo theo từng seed trong run_evaluation."""
     policies: dict[str, BasePolicy] = {}
     for name in names:
@@ -145,7 +151,8 @@ def build_policies(names: list[str], question_bank: QuestionBank, llm_client: An
             if llm_client is None:
                 load_env_file(PROJECT_ROOT / ".env")
                 llm_client = OpenAICompatibleClient.from_env()
-            policies[name] = LLMPolicy(llm_client, concept_graph=question_bank.concept_graph)
+            policies[name] = LLMPolicy(llm_client, concept_graph=question_bank.concept_graph,
+                                       prompt_variant=prompt_variant)
         else:
             raise SystemExit(f"Unknown policy {name!r}; choose from random, rule, llm")
     return policies
@@ -194,8 +201,9 @@ def run_evaluation(
     llm_client: Any = None,
     done: dict[tuple[str, int, str], dict[str, Any]] | None = None,
     checkpoint: Path | None = None,
+    prompt_variant: str = "base",
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, list[dict[str, Any]]]]:
-    policies = build_policies(names, question_bank, llm_client)
+    policies = build_policies(names, question_bank, llm_client, prompt_variant)
     if "llm" in policies and done:
         current = getattr(policies["llm"].model_client, "model", None)
         previous = {r.get("llm_model") for r in done.values() if r.get("llm_model")}
@@ -239,6 +247,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--resume", action="store_true",
                         help="Dùng lại các quyết định LLM đã có trong <out>.partial.jsonl (sau khi bị dừng vì quota/mạng)")
+    parser.add_argument("--prompt-variant", default="base", choices=PROMPT_VARIANTS,
+                        help="Biến thể prompt của LLM (base = prompt chính; coverage = thí nghiệm khám phá). "
+                             "Nên ghi ra file --out riêng.")
     args = parser.parse_args(argv)
 
     question_bank = QuestionBank()
@@ -253,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         records, summaries, comparisons = run_evaluation(
             names, scenarios, question_bank, args.seed, args.random_repeats, args.llm_repeats,
-            done=done, checkpoint=ckpt if "llm" in names else None,
+            done=done, checkpoint=ckpt if "llm" in names else None, prompt_variant=args.prompt_variant,
         )
     except PolicyUnavailableError as exc:
         saved = len(load_checkpoint(ckpt))

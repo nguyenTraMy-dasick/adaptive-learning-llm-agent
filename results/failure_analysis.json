@@ -1,0 +1,623 @@
+{
+  "criterion": "mọi lần chạy LLM có acceptable < 1 (không được cả hai annotator chấp nhận)",
+  "n_failures": 9,
+  "categories": {
+    "escalate_difficulty": {
+      "label": "Tăng độ khó quá nhanh sau một câu đúng",
+      "count": 6,
+      "scenarios": [
+        "S06",
+        "S11",
+        "S17",
+        "S26",
+        "S29",
+        "S37"
+      ]
+    },
+    "skip_prerequisite": {
+      "label": "Bỏ qua tiên quyết yếu (không chọn REVIEW_PREREQUISITE)",
+      "count": 2,
+      "scenarios": [
+        "S14",
+        "S39"
+      ]
+    },
+    "annotator_split": {
+      "label": "Hai annotator không thống nhất, LLM trùng một người",
+      "count": 1,
+      "scenarios": [
+        "S07"
+      ]
+    }
+  },
+  "n_rejected_by_both": 3,
+  "n_same_as_rule": 3,
+  "failures": [
+    {
+      "scenario": "S06",
+      "description": "Conditionals: đúng cả 3 câu đã làm (2 Easy, 1 Medium).",
+      "focus": "Conditionals",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Boolean expressions": 0.87,
+        "Conditionals": 0.78
+      },
+      "last_action": "ASK Conditionals Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Conditionals Medium"
+          ],
+          "acceptable": [],
+          "notes": "Đã đúng ba câu và mastery khá; tiếp tục Medium trước khi tăng độ khó."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK Conditionals Medium"
+          ],
+          "acceptable": [
+            "ASK Conditionals Hard"
+          ],
+          "notes": "Ba câu đầu đều đúng và mastery gần ngưỡng; thêm một câu Medium để xác nhận."
+        }
+      ],
+      "llm_action": "ASK Conditionals Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner answered the previous Medium question on Conditionals correctly and has strong mastery, so they are ready for a Hard question to consolidate the concept before advancing.",
+      "rule_action": "ASK Conditionals Hard",
+      "rule_acceptable": 0.5,
+      "same_as_rule": true,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S07",
+      "description": "Boolean expressions: đúng 4 câu liên tiếp, câu cuối là câu Hard.",
+      "focus": "Boolean expressions",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Boolean expressions": 0.87
+      },
+      "last_action": "ASK Boolean expressions Hard",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Boolean expressions Medium"
+          ],
+          "acceptable": [],
+          "notes": "Đã đúng liên tiếp kể cả Hard; lựa chọn khả dụng tiếp theo là Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ADVANCE Conditionals"
+          ],
+          "acceptable": [
+            "ASK Boolean expressions Medium"
+          ],
+          "notes": "Boolean expressions đã đạt mastery cao sau chuỗi đúng; chuyển sang concept kế tiếp phù hợp."
+        }
+      ],
+      "llm_action": "ADVANCE Conditionals",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner has mastered Boolean expressions and is ready to advance to its dependent concept, Conditionals.",
+      "rule_action": "ADVANCE Conditionals",
+      "rule_acceptable": 0.5,
+      "same_as_rule": true,
+      "category": "annotator_split"
+    },
+    {
+      "scenario": "S11",
+      "description": "For loops: sai câu Easy đầu, sau đó đúng 2 câu liên tiếp.",
+      "focus": "For loops & range",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Strings": 0.87,
+        "For loops & range": 0.64
+      },
+      "last_action": "ASK For loops & range Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK For loops & range Medium"
+          ],
+          "acceptable": [],
+          "notes": "Sau một lỗi đã trả lời đúng hai câu; tiếp tục ở mức Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK For loops & range Medium"
+          ],
+          "acceptable": [
+            "ASK For loops & range Hard"
+          ],
+          "notes": "Sau hai câu đúng liên tiếp, câu Medium là bước tăng thử thách vừa phải."
+        }
+      ],
+      "llm_action": "ASK For loops & range Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner answered the previous medium question correctly, so we should increase the challenge to Hard to test deeper mastery of 'For loops & range'.",
+      "rule_action": "ASK For loops & range Medium",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S14",
+      "description": "Mới vào Data types, sai câu Easy đầu tiên; Variables cũng mới đúng 1/2 câu.",
+      "focus": "Data types",
+      "mastery": {
+        "Variables & assignment": 0.24,
+        "Data types": 0.0
+      },
+      "last_action": "ASK Data types Easy",
+      "last_correct": false,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "REVIEW_PREREQUISITE Variables & assignment"
+          ],
+          "acceptable": [
+            "HINT Data types"
+          ],
+          "notes": "Data types và tiên quyết Variables đều yếu; củng cố tiên quyết trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "REVIEW_PREREQUISITE Variables & assignment"
+          ],
+          "acceptable": [
+            "EXPLAIN Data types"
+          ],
+          "notes": "Variables là tiên quyết đang yếu; nên xử lý nền tảng trước Data types."
+        }
+      ],
+      "llm_action": "EXPLAIN Data types",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner just answered an Easy question incorrectly on the current focus concept (Data types) and has low mastery, so providing an explanation is appropriate to address their misconceptions.",
+      "rule_action": "REVIEW_PREREQUISITE Variables & assignment",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "skip_prerequisite"
+    },
+    {
+      "scenario": "S17",
+      "description": "Strings: sai câu Medium, nhận HINT, rồi đúng câu Medium kế tiếp.",
+      "focus": "Strings",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Strings": 0.54
+      },
+      "last_action": "ASK Strings Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Strings Easy"
+          ],
+          "acceptable": [],
+          "notes": "Đã tiến bộ sau HINT; củng cố bằng câu Easy trước."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK Strings Easy"
+          ],
+          "acceptable": [
+            "EXPLAIN Strings"
+          ],
+          "notes": "Sau hint, người học đã trả lời đúng; tiếp tục bằng câu Easy để củng cố."
+        }
+      ],
+      "llm_action": "ASK Strings Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "llm_rejected_by_both": true,
+      "llm_rationale": "The learner recently answered a medium Strings question correctly after overcoming a previous mistake, so they are ready for a Hard question on the same concept.",
+      "rule_action": "ASK Strings Easy",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S26",
+      "description": "Functions: đúng 1 câu Easy và 1 câu Medium.",
+      "focus": "Functions",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Functions": 0.64
+      },
+      "last_action": "ASK Functions Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Functions Medium"
+          ],
+          "acceptable": [],
+          "notes": "Đúng Easy và Medium; tiếp tục Medium để củng cố trước Hard."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK Functions Medium"
+          ],
+          "acceptable": [
+            "ASK Functions Hard"
+          ],
+          "notes": "Hai câu đúng và mastery trung bình; tiếp tục Medium để xác nhận trước Hard."
+        }
+      ],
+      "llm_action": "ASK Functions Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner has answered a medium-difficulty question on Functions correctly and has a solid mastery estimate, so we should challenge them with a Hard question on the same concept.",
+      "rule_action": "ASK Functions Medium",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S29",
+      "description": "Recursion: đúng 1 câu Easy và 1 câu Medium.",
+      "focus": "Recursion",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Boolean expressions": 0.87,
+        "Conditionals": 0.87,
+        "Functions": 0.87,
+        "Scope": 0.87,
+        "Recursion": 0.64
+      },
+      "last_action": "ASK Recursion Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Recursion Medium"
+          ],
+          "acceptable": [],
+          "notes": "Đã đúng Easy và Medium; tiếp tục Medium để củng cố."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK Recursion Medium"
+          ],
+          "acceptable": [
+            "ASK Recursion Hard"
+          ],
+          "notes": "Hai câu đúng; thêm một câu Medium để xác nhận trước khi chuyển sang Hard."
+        }
+      ],
+      "llm_action": "ASK Recursion Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "llm_rejected_by_both": false,
+      "llm_rationale": "The learner has answered previous questions on Recursion correctly and has a mastery estimate above the threshold, so we can now challenge them with a Hard question.",
+      "rule_action": "ASK Recursion Medium",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S37",
+      "description": "Boolean expressions: đúng, sai, rồi đúng (Easy, Easy, Medium).",
+      "focus": "Boolean expressions",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.87,
+        "Boolean expressions": 0.54
+      },
+      "last_action": "ASK Boolean expressions Medium",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "ASK Boolean expressions Medium"
+          ],
+          "acceptable": [],
+          "notes": "Sau một lỗi đã trả lời đúng; tiếp tục ở Medium."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "ASK Boolean expressions Medium"
+          ],
+          "acceptable": [
+            "HINT Boolean expressions"
+          ],
+          "notes": "Sau đáp án đúng gần nhất và mastery còn trung bình, tiếp tục Medium để lấy thêm bằng chứng."
+        }
+      ],
+      "llm_action": "ASK Boolean expressions Hard",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "llm_rejected_by_both": true,
+      "llm_rationale": "The learner answered the previous medium question on Boolean expressions correctly after a prior mistake, indicating progress. Advancing to a Hard question on the same concept will test full mastery before moving on.",
+      "rule_action": "ASK Boolean expressions Medium",
+      "rule_acceptable": 1.0,
+      "same_as_rule": false,
+      "category": "escalate_difficulty"
+    },
+    {
+      "scenario": "S39",
+      "description": "Chuyển sang Strings khi Expressions mới làm 1 câu (đúng); vừa đúng câu Easy đầu của Strings.",
+      "focus": "Strings",
+      "mastery": {
+        "Variables & assignment": 0.87,
+        "Data types": 0.87,
+        "Expressions & operators": 0.4,
+        "Strings": 0.4
+      },
+      "last_action": "ASK Strings Easy",
+      "last_correct": true,
+      "annotators": [
+        {
+          "annotator": "A1",
+          "preferred": [
+            "REVIEW_PREREQUISITE Expressions & operators"
+          ],
+          "acceptable": [
+            "ASK Strings Easy"
+          ],
+          "notes": "Expressions là tiên quyết yếu; cân nhắc ôn nền trước câu Strings tiếp."
+        },
+        {
+          "annotator": "A2",
+          "preferred": [
+            "REVIEW_PREREQUISITE Expressions & operators"
+          ],
+          "acceptable": [
+            "EXPLAIN Strings"
+          ],
+          "notes": "Expressions là tiên quyết còn yếu dù câu Strings vừa đúng; nên củng cố nền tảng."
+        }
+      ],
+      "llm_action": "ASK Strings Medium",
+      "llm_consistent": true,
+      "llm_acceptable": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "llm_rejected_by_both": true,
+      "llm_rationale": "The learner correctly answered an easy question on Strings, so they are ready to progress to a medium-difficulty question on the same concept.",
+      "rule_action": "ASK Strings Medium",
+      "rule_acceptable": 0.0,
+      "same_as_rule": true,
+      "category": "skip_prerequisite"
+    }
+  ],
+  "difficulty_escalation_after_correct": {
+    "random": {
+      "rate": 0.10333333333333333,
+      "n_decisions": 300
+    },
+    "rule_based": {
+      "rate": 0.26666666666666666,
+      "n_decisions": 15
+    },
+    "llm": {
+      "rate": 0.8,
+      "n_decisions": 45
+    },
+    "annotators_preferred": {
+      "rate": 0.23333333333333334,
+      "n_decisions": 30
+    },
+    "n_scenarios": 15
+  },
+  "review_prerequisite": {
+    "scenarios_both_prefer_review": [
+      "S14",
+      "S20",
+      "S22",
+      "S27",
+      "S39"
+    ],
+    "scenarios_one_prefers_review": [
+      "S03"
+    ],
+    "detail": [
+      {
+        "scenario": "S14",
+        "both_annotators_prefer_review": true,
+        "description": "Mới vào Data types, sai câu Easy đầu tiên; Variables cũng mới đúng 1/2 câu.",
+        "rule_based": [
+          "REVIEW_PREREQUISITE Variables & assignment"
+        ],
+        "rule_based_acceptable": [
+          1.0
+        ],
+        "llm": [
+          "EXPLAIN Data types"
+        ],
+        "llm_acceptable": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "scenario": "S20",
+        "both_annotators_prefer_review": true,
+        "description": "Dictionaries: đúng câu Easy, sai câu Medium; Lists còn chưa vững (đúng 3, sai 1).",
+        "rule_based": [
+          "REVIEW_PREREQUISITE Lists"
+        ],
+        "rule_based_acceptable": [
+          1.0
+        ],
+        "llm": [
+          "EXPLAIN Dictionaries",
+          "HINT Dictionaries"
+        ],
+        "llm_acceptable": [
+          1.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "scenario": "S22",
+        "both_annotators_prefer_review": true,
+        "description": "Mới vào While loops, sai câu Easy đầu; Boolean expressions mới đúng 1/2 câu.",
+        "rule_based": [
+          "REVIEW_PREREQUISITE Boolean expressions"
+        ],
+        "rule_based_acceptable": [
+          1.0
+        ],
+        "llm": [
+          "HINT While loops"
+        ],
+        "llm_acceptable": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "scenario": "S27",
+        "both_annotators_prefer_review": true,
+        "description": "Mới vào Scope khi Functions mới đúng 1/2 câu; sai câu Easy đầu của Scope.",
+        "rule_based": [
+          "REVIEW_PREREQUISITE Functions"
+        ],
+        "rule_based_acceptable": [
+          1.0
+        ],
+        "llm": [
+          "EXPLAIN Scope",
+          "HINT Scope"
+        ],
+        "llm_acceptable": [
+          1.0,
+          1.0,
+          0.5
+        ]
+      },
+      {
+        "scenario": "S39",
+        "both_annotators_prefer_review": true,
+        "description": "Chuyển sang Strings khi Expressions mới làm 1 câu (đúng); vừa đúng câu Easy đầu của Strings.",
+        "rule_based": [
+          "ASK Strings Medium"
+        ],
+        "rule_based_acceptable": [
+          0.0
+        ],
+        "llm": [
+          "ASK Strings Medium"
+        ],
+        "llm_acceptable": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "scenario": "S03",
+        "both_annotators_prefer_review": false,
+        "description": "Đang học Recursion: đúng câu Easy, vừa sai câu Medium. Functions còn yếu, Scope và Conditionals vững.",
+        "rule_based": [
+          "REVIEW_PREREQUISITE Functions"
+        ],
+        "rule_based_acceptable": [
+          1.0
+        ],
+        "llm": [
+          "HINT Recursion"
+        ],
+        "llm_acceptable": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ],
+    "action_distribution": {
+      "rule_based": {
+        "ADVANCE": 0.175,
+        "ASK": 0.3,
+        "REVIEW_PREREQUISITE": 0.125,
+        "EXPLAIN": 0.3,
+        "HINT": 0.1
+      },
+      "llm": {
+        "ADVANCE": 0.1,
+        "ASK": 0.35,
+        "HINT": 0.35,
+        "EXPLAIN": 0.2
+      }
+    }
+  }
+}

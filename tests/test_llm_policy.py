@@ -15,7 +15,13 @@ from adaptive_learning.policies import (
     RuleBasedPolicy,
 )
 from adaptive_learning.policies.llm_clients import LLMClientError, OpenAICompatibleClient, load_env_file
-from adaptive_learning.policies.llm_policy import build_user_prompt, parse_decision
+from adaptive_learning.policies.llm_policy import (
+    COVERAGE_ADDENDUM,
+    SYSTEM_PROMPT,
+    build_user_prompt,
+    parse_decision,
+    system_prompt_for,
+)
 from adaptive_learning.schemas import ActionType, LearnerState
 
 
@@ -127,6 +133,42 @@ class TestLLMPolicy(unittest.TestCase):
             LLMPolicy("not callable")
         with self.assertRaises(ValueError):
             LLMPolicy(lambda m: "", max_retries=-1)
+
+
+class TestPromptVariants(unittest.TestCase):
+    """Biến thể prompt "coverage" (thí nghiệm khám phá sau feedback 2) không được làm đổi prompt chính."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.qb = question_bank()
+        cls.state = LearnerState(mastery={RE: 0.3})
+        cls.context = ctx(RE, RECURSION_INTRODUCED, last=("ASK", RE, "Medium"), last_qid="REC_003", last_correct=False)
+        cls.actions = build_available_actions(cls.state, cls.qb, cls.context)
+
+    def run_policy(self, **kw):
+        model = ScriptedModel('{"action_index": 0, "rationale": "t"}')
+        LLMPolicy(model, concept_graph=self.qb.concept_graph, **kw).select_action(self.state, self.actions, self.context)
+        return model.calls[0]
+
+    def test_base_prompt_unchanged(self):
+        self.assertIs(system_prompt_for("base"), SYSTEM_PROMPT)
+        messages = self.run_policy(session_budget=60)  # budget bị bỏ qua ở prompt chính
+        self.assertEqual(messages[0]["content"], SYSTEM_PROMPT)
+        self.assertNotIn("Session budget", messages[1]["content"])
+        self.assertEqual(messages[1]["content"],
+                         build_user_prompt(self.state, self.actions, self.context, self.qb.concept_graph))
+
+    def test_coverage_variant_adds_objective_and_budget(self):
+        messages = self.run_policy(prompt_variant="coverage", session_budget=60)
+        self.assertIn(COVERAGE_ADDENDUM.strip(), messages[0]["content"])
+        self.assertTrue(messages[0]["content"].rstrip().endswith('"rationale": "<one or two sentences>"}'))
+        self.assertIn(f"Session budget: 60 steps ({60 - self.context.step} remaining)", messages[1]["content"])
+        for leaked in ("0.85", "0.75", "0.4"):  # vẫn không đưa ngưỡng của rule-based
+            self.assertNotIn(leaked, messages[0]["content"])
+
+    def test_unknown_variant(self):
+        with self.assertRaises(ValueError):
+            system_prompt_for("other")
 
 
 class FakeClock:

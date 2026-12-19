@@ -101,7 +101,9 @@ Chi tiết và hướng dẫn chạy: `TEAM_MEMBER_3.md`.
 - [x] **Đánh giá Phase 5**: `evaluation/run_decision_evaluation.py`, `metrics.py`, `decision_rubric.md`; 40 scenario sinh bởi `build_scenarios.py`; công cụ gán nhãn `annotation.py`; LLM chạy lặp và có chỉ số độ ổn định; Wilcoxon ghép cặp theo scenario. `expert_labels` để trống có chủ đích, cần gán nhãn độc lập.
 - [x] **Phase 6** (`run_learning_experiment.py`): learner mô phỏng (`evaluation/simulated_learner.py`, hồ sơ trong `data/simulated_learners.json`), cấu hình ở `configs/experiment_config.json`. Kết quả là bằng chứng trên mô phỏng, không thay cho thí nghiệm với người học thật.
 - [x] **Demo**: `scripts/run_demo.py` (learner mô phỏng hoặc người dùng tự trả lời với `--interactive`).
-- [ ] **Chạy LLM thật**: cần điền `.env`; chưa chạy được với API thật trong môi trường phát triển.
+- [x] **Chạy LLM thật (12/2026)**: Gemini Flash-Lite, temperature 0, không fallback. Phase 5: 3 lần × 40 scenario; Phase 6: 3 seed × 6 learner. Kết quả trong `results/decision_eval_final.json` và `results/learning_experiment_final.json`.
+- [x] **Phân tích sau feedback 2 (19/12, không cần API)**: `evaluation/analyze_decisions.py` (phân tích lỗi Phase 5) và `evaluation/analyze_learning.py` (cơ chế Phase 6). Runner Phase 6 có thêm `--variant`, `--reuse`, `--prompt-variant`.
+- [ ] **Chạy bổ sung sau feedback 2**: xem `docs/RUN_GUIDE_FEEDBACK2.md` (chạy lại Phase 5; độ nhạy cho LLM; giả định high_support_value; tùy chọn thêm seed và biến thể prompt).
 
 **Interface `ActionExecutor` (đã thống nhất, Thành viên 2 implement):** `execute(decision, learner_state, respond) -> TurnResult`.
 
@@ -125,6 +127,13 @@ Chi tiết và hướng dẫn chạy: `TEAM_MEMBER_3.md`.
 - **Nhãn Phase 5 (11/12):** A1 và A2 đã gán đủ 40 scenario; Cohen's kappa (action) = 0,77, đồng ý 31/40. Cột `scenario_id` của `A2.csv` bị hỏng khi chỉnh trong bảng tính và đã được khôi phục theo thứ tự dòng (đối chiếu mô tả và tình huống khớp 40/40).
 - **Phase 6:** đóng băng tham số learner mô phỏng; 60 lượt, 10 seed cho random/rule, 3 seed cho LLM; Wilcoxon ghép cặp theo (learner, seed), mức ý nghĩa 0.05; phân tích độ nhạy với hệ số học × 0.5 và × 2.
 - **Kết quả:** commit các file trong `results/`; lượt chạy chính thức đặt tên riêng (ví dụ `results/phase5_final.json`). Báo cáo cuối dạng report, làm sau.
+
+## Quyết định sau feedback 2 (19/12)
+
+- Không làm thí nghiệm với người học thật; báo cáo nêu rõ đây là hạn chế chính và mọi kết luận Phase 6 viết dưới dạng "under the current simulated learner model".
+- Bổ sung độ nhạy cho LLM (× 0,5 và × 2) và một giả định có lợi cho LLM (`high_support_value`: HINT/EXPLAIN hiệu quả gấp đôi).
+- Biến thể prompt `coverage` chỉ là thí nghiệm khám phá, không thay prompt chính và không thay kết quả chính.
+- Phân tích lỗi Phase 5 phân loại tự động bằng `analyze_decisions.py`; chi tiết từng scenario ở `results/failure_analysis.md`.
 
 ## Các quyết định còn mở
 

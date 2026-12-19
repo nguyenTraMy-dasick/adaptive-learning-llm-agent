@@ -156,7 +156,19 @@ python evaluation/run_learning_experiment.py --policies random,rule,llm --llm-re
   làm mới (khoảng 14–15h giờ Việt Nam) chạy lại **đúng lệnh đó** và thêm `--resume` để làm tiếp.
   Không đổi `LLM_MODEL` giữa các lần chạy tiếp; chương trình sẽ báo lỗi nếu model khác.
 
-### 6. Kết quả
+### 6. Phân tích bổ sung sau feedback 2
+
+```bash
+python evaluation/analyze_decisions.py   # Phase 5: phân tích lỗi, REVIEW_PREREQUISITE (không cần API)
+python evaluation/analyze_learning.py    # Phase 6: số concept được dạy, độ sâu, phân bố action (không cần API)
+```
+
+`run_learning_experiment.py` có thêm: `--variant high_support_value|practice_over_explain` (đổi giả định
+của learner mô phỏng), `--reuse <file kết quả cũ>` (không chạy lại phiên đã có) và
+`--prompt-variant coverage` (thí nghiệm khám phá với prompt khác; prompt chính không đổi). Các lần chạy
+LLM cần làm và số request ước tính: `docs/RUN_GUIDE_FEEDBACK2.md`.
+
+### 7. Kết quả
 
 Kết quả được ghi vào thư mục `results/` dưới dạng JSON. Mỗi lần chạy sẽ ghi đè file cũ, nên với
 các lượt chạy chính thức hãy đặt tên riêng bằng `--out` như các ví dụ trên. Thêm
@@ -186,6 +198,7 @@ project/                 Đề cương (project_0) và báo cáo tiến độ (p
 
 - `project/project_0.md`: đề xuất đề tài và lộ trình; `project/project_1.md`: báo cáo tiến độ.
 - `docs/TEAM_TASKS.md`: phân công, các quyết định đã chốt và còn mở.
+- `docs/RUN_GUIDE_FEEDBACK2.md`: các lần chạy bổ sung sau feedback 2 của mentor.
 - `docs/TEAM_MEMBER_1.md`, `docs/TEAM_MEMBER_2.md`, `docs/TEAM_MEMBER_3.md`: chi tiết phần việc của
   từng thành viên.
 - `evaluation/decision_rubric.md`: quy trình và tiêu chí gán nhãn.

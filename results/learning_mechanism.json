@@ -1,0 +1,87 @@
+{
+  "x1": {
+    "random": {
+      "n": 60,
+      "gain": 0.06368959529238362,
+      "touched": 9.0,
+      "depth": 0.17682155683020345,
+      "gain_touched": 0.06204358092356618,
+      "gain_untouched": 0.001646014368817391,
+      "concepts_ge_0_6": 4.85,
+      "action_share": {
+        "ASK": 0.24666666666666667,
+        "HINT": 0.07,
+        "EXPLAIN": 0.09333333333333332,
+        "REVIEW_PREREQUISITE": 0.11166666666666666,
+        "ADVANCE": 0.47833333333333333
+      }
+    },
+    "rule_based": {
+      "n": 60,
+      "gain": 0.10035847717674837,
+      "touched": 7.0,
+      "depth": 0.3192462063366248,
+      "gain_touched": 0.09790188133530506,
+      "gain_untouched": 0.002456595841443282,
+      "concepts_ge_0_6": 5.95,
+      "action_share": {
+        "ASK": 0.5308333333333334,
+        "HINT": 0.014722222222222222,
+        "EXPLAIN": 0.09722222222222222,
+        "REVIEW_PREREQUISITE": 0.1313888888888889,
+        "ADVANCE": 0.22583333333333336
+      }
+    },
+    "llm": {
+      "n": 18,
+      "gain": 0.05887679234327746,
+      "touched": 3.0,
+      "depth": 0.5051084351621984,
+      "gain_touched": 0.055687102078680516,
+      "gain_untouched": 0.003189690264596887,
+      "concepts_ge_0_6": 5.388888888888889,
+      "action_share": {
+        "ASK": 0.21203703703703702,
+        "HINT": 0.30833333333333335,
+        "EXPLAIN": 0.37592592592592594,
+        "REVIEW_PREREQUISITE": 0.03425925925925926,
+        "ADVANCE": 0.06944444444444445
+      }
+    },
+    "_comparisons": [
+      {
+        "policies": [
+          "random",
+          "rule_based"
+        ],
+        "n_pairs": 60,
+        "mean_diff": -0.03666888188436477,
+        "a_better": 1,
+        "b_better": 59,
+        "p_value": 5.204170427930421e-18
+      },
+      {
+        "policies": [
+          "random",
+          "llm"
+        ],
+        "n_pairs": 18,
+        "mean_diff": 0.0035663083828391027,
+        "a_better": 9,
+        "b_better": 9,
+        "p_value": 0.9661178588867188
+      },
+      {
+        "policies": [
+          "rule_based",
+          "llm"
+        ],
+        "n_pairs": 18,
+        "mean_diff": 0.03378995459787205,
+        "a_better": 16,
+        "b_better": 2,
+        "p_value": 5.340576171875e-05
+      }
+    ]
+  }
+}

@@ -184,6 +184,62 @@ class TestLearningExperimentRunner(unittest.TestCase):
             self.assertEqual(len(records), 4)
             self.assertEqual(sum(r["invalid_turns"] for r in records), 0)
 
+    def test_learner_variants(self):
+        base = LearnerProfile(id="x", practice_gain=0.10, explain_gain=0.15, hint_gain=0.07)
+        swapped = self.runner.apply_variant(base, self.runner.LEARNER_VARIANTS["practice_over_explain"])
+        self.assertAlmostEqual(swapped.practice_gain, 0.15)
+        self.assertAlmostEqual(swapped.explain_gain, 0.10)
+        self.assertEqual(swapped.hint_gain, 0.07)
+        self.assertIs(self.runner.apply_variant(base, {}), base)
+        self.assertEqual(self.runner.parse_field_scales("explain_gain=0.5, hint_gain=2"),
+                         {"explain_gain": 0.5, "hint_gain": 2.0})
+        with self.assertRaises(ValueError):
+            self.runner.parse_field_scales("guess=2")
+
+    def test_record_key_backward_compatible(self):
+        old = {"policy": "rule_based", "learner": "novice", "seed": 1, "gain_scale": 1.0}
+        self.assertEqual(self.runner.record_key(old), ("rule", "novice", 1, 1.0, "base", "base"))
+
+    def test_variant_and_prompt_recorded_and_keyed(self):
+        config = {**self.config, "max_steps": 5}
+        records = self.runner.run_experiment(["rule", "llm"], [self.profile], self.qb, config, repeats=1,
+                                             llm_repeats=1, llm_client=FirstActionModel(),
+                                             variant="practice_over_explain",
+                                             field_scales=self.runner.LEARNER_VARIANTS["practice_over_explain"],
+                                             prompt_variant="coverage")
+        by = {r["policy"]: r for r in records}
+        self.assertEqual(by["llm"]["prompt_variant"], "coverage")
+        self.assertEqual(by["rule_based"]["prompt_variant"], "base")  # prompt chỉ áp dụng cho LLM
+        self.assertEqual({r["variant"] for r in records}, {"practice_over_explain"})
+
+    def test_reuse_previous_results_skips_api_calls(self):
+        class Counting(FirstActionModel):
+            calls = 0
+
+            def __call__(self, messages):
+                Counting.calls += 1
+                return super().__call__(messages)
+
+        config = {**self.config, "max_steps": 5}
+        first = self.runner.run_experiment(["rule", "llm"], [self.profile], self.qb, config, repeats=3,
+                                           llm_repeats=1, llm_client=Counting())
+        calls_one_seed = Counting.calls
+        with tempfile.TemporaryDirectory() as tmp:
+            prev = Path(tmp) / "prev.json"
+            old = [{k: v for k, v in r.items() if k not in ("variant", "prompt_variant")} for r in first]
+            prev.write_text(json.dumps({"sessions": old}), encoding="utf-8")
+            done = self.runner.load_previous_results([prev])
+        self.assertEqual(len(done), 4)
+        Counting.calls = 0
+        records = self.runner.run_experiment(["rule", "llm"], [self.profile], self.qb, config, repeats=3,
+                                             llm_repeats=3, llm_client=Counting(), done=done)
+        self.assertEqual(sum(r["policy"] == "llm" for r in records), 3)
+        self.assertEqual(Counting.calls, 2 * calls_one_seed)  # chỉ chạy seed 1 và 2
+
+    def test_main_rejects_unknown_variant(self):
+        with self.assertRaises(SystemExit):
+            self.runner.main(["--variant", "nope", "--out", "unused.json"])
+
     def test_main_writes_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "exp.json"
